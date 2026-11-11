@@ -1,3 +1,7 @@
+# Node / JavaScript
+node_modules/
+.npm/
+
 # Python
 .venv/
 venv/
@@ -12,6 +16,9 @@ __pycache__/
 .env
 .env.local
 .env.*.local
+
+# Databases & local logs
+*.log
 
 # OS / Editor
 .DS_Store
