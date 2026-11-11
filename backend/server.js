@@ -2,16 +2,33 @@ const express = require('express');
 const cors = require('cors');
 const path = require('node:path');
 const fs = require('node:fs');
+const multer = require('multer');
 const db = require('./database');
+const { procesarDocumentoOcr } = require('./services/ocrService');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 const DOCS_DIR = path.join(__dirname, '..', 'DOCUMENTOS');
+const UPLOADS_DIR = path.join(DOCS_DIR, 'uploads');
+
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+// Configuración de Multer para subir PDFs / Escaneos
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, uniqueSuffix + '-' + file.originalname.replace(/\s+/g, '_'));
+  }
+});
+const upload = multer({ storage });
 
 app.use(cors());
 app.use(express.json());
 
-// Servir archivos estáticos de documentos si se quieren acceder directamente
+// Servir archivos estáticos de documentos
 app.use('/archivos', express.static(DOCS_DIR));
 
 // Servir frontend compilado si existe
@@ -20,7 +37,77 @@ if (fs.existsSync(FRONTEND_DIST)) {
   app.use(express.static(FRONTEND_DIST));
 }
 
-// 1. Listar Clientes y pestañas disponibles
+// =====================================================================
+// MÓDULO 1: RESUMEN GENERAL DE PEDIDOS (KPIs y Dashboard)
+// =====================================================================
+app.get('/api/modulos/resumen', (req, res) => {
+  try {
+    const totalTomos = db.prepare('SELECT COUNT(*) as cnt FROM tomo').get().cnt;
+    const totalPedidos = db.prepare('SELECT COUNT(*) as cnt FROM pedido').get().cnt;
+    const totalClientes = db.prepare('SELECT COUNT(*) as cnt FROM cliente').get().cnt;
+    const totalItems = db.prepare('SELECT COUNT(*) as cnt FROM pedido_item').get().cnt;
+
+    // Desglose de estados de pedidos
+    const estados = db.prepare(`
+      SELECT estado_despacho, COUNT(*) as cantidad, SUM(monto_total) as monto_acumulado
+      FROM pedido
+      GROUP BY estado_despacho
+    `).all();
+
+    // Resumen por Tomo (Título + Año)
+    const tomosResumen = db.prepare(`
+      SELECT 
+        t.id,
+        t.titulo,
+        t.ano,
+        t.codigo_tomo,
+        t.estante,
+        t.nivel,
+        COUNT(p.id) as total_pedidos,
+        COALESCE(SUM(p.monto_total), 0) as monto_tomo
+      FROM tomo t
+      LEFT JOIN pedido p ON p.tomo_id = t.id
+      GROUP BY t.id
+      ORDER BY t.ano DESC, t.id ASC
+    `).all();
+
+    // Top clientes con pedidos pendientes
+    const topClientes = db.prepare(`
+      SELECT 
+        c.codigo_cliente,
+        c.nombre_normalizado,
+        c.alias_pestana,
+        COUNT(p.id) as pedidos_totales,
+        COALESCE(SUM(p.monto_total), 0) as monto_total
+      FROM cliente c
+      LEFT JOIN pedido p ON p.cliente_id = c.id
+      GROUP BY c.id
+      ORDER BY pedidos_totales DESC, monto_total DESC
+      LIMIT 6
+    `).all();
+
+    res.json({
+      success: true,
+      data: {
+        kpis: {
+          total_tomos: totalTomos,
+          total_pedidos: totalPedidos,
+          total_clientes: totalClientes,
+          total_renglones_articulos: totalItems
+        },
+        estados_despacho: estados,
+        tomos: tomosResumen,
+        top_clientes: topClientes
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// =====================================================================
+// MÓDULO 2: HISTÓRICO ANUAL (MATRIZ EXCEL POR CLIENTE Y AÑO)
+// =====================================================================
 app.get('/api/clientes', (req, res) => {
   try {
     const clientes = db.prepare(`
@@ -30,14 +117,12 @@ app.get('/api/clientes', (req, res) => {
         c.nombre_normalizado,
         c.alias_pestana,
         c.sector_industrial,
+        c.rif,
         c.contacto,
-        e.rif,
-        e.direccion_fiscal,
-        COUNT(DISTINCT ci.id) as total_articulos_historicos
+        COUNT(DISTINCT pi.id) as total_articulos_historicos
       FROM cliente c
-      JOIN empresa e ON c.empresa_id = e.id
-      LEFT JOIN documento_fiscal df ON df.cliente_id = c.id
-      LEFT JOIN comprobante_item ci ON ci.documento_fiscal_id = df.id
+      LEFT JOIN pedido p ON p.cliente_id = c.id
+      LEFT JOIN pedido_item pi ON pi.pedido_id = p.id
       GROUP BY c.id
       ORDER BY 
         CASE 
@@ -57,10 +142,9 @@ app.get('/api/clientes', (req, res) => {
   }
 });
 
-// 2. Obtener Histórico Anual por Cliente (Tabla idéntica al Excel)
 app.get('/api/historico', (req, res) => {
   try {
-    const { clienteId, codigoCliente, ano, agrupado } = req.query;
+    const { clienteId, codigoCliente, ano } = req.query;
 
     let targetClienteId = clienteId;
     if (!targetClienteId && codigoCliente) {
@@ -69,290 +153,341 @@ app.get('/api/historico', (req, res) => {
     }
 
     if (!targetClienteId) {
-      // Default: Orinoco Iron (101405)
       const c = db.prepare('SELECT id FROM cliente WHERE codigo_cliente = ?').get('101405');
       targetClienteId = c ? c.id : 1;
     }
 
-    // Cliente info
-    const clienteInfo = db.prepare(`
-      SELECT c.*, e.rif, e.razon_social 
-      FROM cliente c 
-      JOIN empresa e ON c.empresa_id = e.id 
-      WHERE c.id = ?
-    `).get(targetClienteId);
+    const clienteInfo = db.prepare('SELECT * FROM cliente WHERE id = ?').get(targetClienteId);
 
     let query = `
       SELECT 
-        ci.id as item_id,
-        ci.ano_historico as ano,
-        ci.codigo_leido as codigo_articulo,
-        ci.descripcion_leida as descripcion_articulo,
-        (ci.codigo_leido || ' - ' || ci.descripcion_leida) as articulo,
-        ci.cantidad,
-        ci.unidad,
-        ci.precio_unitario,
-        ci.total_linea,
-        df.id as documento_fiscal_id,
-        df.numero_documento,
-        df.tipo_documento,
-        df.fecha as fecha_documento,
-        df.vendedor,
-        doc.id as documento_origen_id,
-        doc.nombre_archivo as archivo_origen,
-        doc.ruta_almacenamiento,
-        dp.numero_pagina
-      FROM comprobante_item ci
-      JOIN documento_fiscal df ON ci.documento_fiscal_id = df.id
-      LEFT JOIN documento_origen doc ON df.documento_origen_id = doc.id
-      LEFT JOIN documento_pagina dp ON df.pagina_id = dp.id
-      WHERE df.cliente_id = ?
+        pi.id as item_id,
+        pi.ano_historico as ano,
+        pi.codigo_mamusa as codigo_articulo,
+        pi.descripcion as descripcion_articulo,
+        (COALESCE(pi.codigo_mamusa, 'S/C') || ' - ' || pi.descripcion) as articulo,
+        pi.cantidad,
+        pi.unidad,
+        pi.precio_unitario,
+        pi.total_linea,
+        p.id as pedido_id,
+        p.numero_pedido_interno,
+        p.orden_compra_cliente,
+        p.fecha_pedido,
+        p.estado_despacho,
+        t.id as tomo_id,
+        t.titulo as tomo_titulo,
+        t.ano as tomo_ano,
+        t.nombre_archivo_pdf as archivo_origen,
+        t.ruta_pdf
+      FROM pedido_item pi
+      JOIN pedido p ON pi.pedido_id = p.id
+      JOIN tomo t ON p.tomo_id = t.id
+      WHERE p.cliente_id = ?
     `;
 
     const params = [targetClienteId];
-
     if (ano) {
-      query += ` AND ci.ano_historico = ?`;
+      query += ` AND pi.ano_historico = ?`;
       params.push(Number(ano));
     }
-
-    query += ` ORDER BY ci.id ASC`;
+    query += ` ORDER BY pi.id ASC`;
 
     const items = db.prepare(query).all(...params);
-
-    // Resumen consolidado (SUM)
-    const resumenQuery = `
-      SELECT 
-        ci.ano_historico as ano,
-        ci.codigo_leido as codigo_articulo,
-        ci.descripcion_leida as descripcion_articulo,
-        (ci.codigo_leido || ' - ' || ci.descripcion_leida) as articulo,
-        SUM(ci.cantidad) as cantidad_total,
-        ci.unidad
-      FROM comprobante_item ci
-      JOIN documento_fiscal df ON ci.documento_fiscal_id = df.id
-      WHERE df.cliente_id = ?
-      GROUP BY ci.ano_historico, ci.codigo_leido, ci.descripcion_leida, ci.unidad
-      ORDER BY ci.ano_historico DESC, cantidad_total DESC
-    `;
-    const resumen = db.prepare(resumenQuery).all(targetClienteId);
 
     res.json({
       success: true,
       cliente: clienteInfo,
       ano: ano || 'TODOS',
       filas_total: items.length,
-      data: items,
-      resumen_agrupado: resumen
+      data: items
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-// 3. Listar Documentos Físicos y Digitalizados
-app.get('/api/documentos', (req, res) => {
+// =====================================================================
+// MÓDULO 3: EXPEDIENTES Y PEDIDOS (Tomo -> Cliente -> Pedido -> Documentos)
+// =====================================================================
+app.get('/api/pedidos', (req, res) => {
   try {
-    const docs = db.prepare(`
-      SELECT 
-        d.id,
-        d.nombre_archivo,
-        d.ruta_almacenamiento,
-        d.tamano_bytes,
-        d.total_paginas,
-        d.estado_proceso,
-        d.fecha_escaneo,
-        a.codigo as archivador_codigo,
-        a.rotulo as archivador_rotulo,
-        a.estante,
-        a.nivel,
-        COUNT(dp.id) as paginas_extraidas
-      FROM documento_origen d
-      LEFT JOIN archivador a ON d.archivador_id = a.id
-      LEFT JOIN documento_pagina dp ON dp.documento_origen_id = d.id
-      GROUP BY d.id
-      ORDER BY d.id ASC
-    `).all();
+    const { tomoId, clienteId, estado, ano } = req.query;
 
-    res.json({ success: true, data: docs });
+    let sql = `
+      SELECT 
+        p.id,
+        p.numero_pedido_interno,
+        p.orden_compra_cliente,
+        p.ano,
+        p.fecha_pedido,
+        p.moneda,
+        p.subtotal,
+        p.alicuota_iva,
+        p.monto_iva,
+        p.monto_total,
+        p.estado_despacho,
+        p.vendedor,
+        p.comprador,
+        c.codigo_cliente,
+        c.nombre_normalizado as cliente_nombre,
+        c.alias_pestana,
+        t.id as tomo_id,
+        t.titulo as tomo_titulo,
+        t.ano as tomo_ano,
+        t.codigo_tomo,
+        COUNT(dp.id) as total_documentos,
+        COUNT(pi.id) as total_items
+      FROM pedido p
+      JOIN cliente c ON p.cliente_id = c.id
+      JOIN tomo t ON p.tomo_id = t.id
+      LEFT JOIN documento_pedido dp ON dp.pedido_id = p.id
+      LEFT JOIN pedido_item pi ON pi.pedido_id = p.id
+      WHERE 1=1
+    `;
+
+    const params = [];
+    if (tomoId) {
+      sql += ' AND p.tomo_id = ?';
+      params.push(tomoId);
+    }
+    if (clienteId) {
+      sql += ' AND p.cliente_id = ?';
+      params.push(clienteId);
+    }
+    if (estado) {
+      sql += ' AND p.estado_despacho = ?';
+      params.push(estado);
+    }
+    if (ano) {
+      sql += ' AND p.ano = ?';
+      params.push(Number(ano));
+    }
+
+    sql += ' GROUP BY p.id ORDER BY p.ano DESC, p.id DESC';
+
+    const pedidos = db.prepare(sql).all(...params);
+    res.json({ success: true, data: pedidos });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-// 4. Descargar Archivo Físico Original (PDF)
-app.get('/api/documentos/:id/descargar', (req, res) => {
+app.get('/api/pedidos/:id', (req, res) => {
   try {
-    const doc = db.prepare('SELECT * FROM documento_origen WHERE id = ?').get(req.params.id);
-    if (!doc) {
-      return res.status(404).json({ success: false, message: 'Documento no encontrado' });
+    const pedido = db.prepare(`
+      SELECT 
+        p.*,
+        c.codigo_cliente,
+        c.nombre_normalizado as cliente_nombre,
+        c.rif as cliente_rif,
+        c.direccion_fiscal as cliente_direccion,
+        c.contacto as cliente_contacto,
+        t.titulo as tomo_titulo,
+        t.ano as tomo_ano,
+        t.codigo_tomo,
+        t.estante,
+        t.nivel,
+        t.nombre_archivo_pdf
+      FROM pedido p
+      JOIN cliente c ON p.cliente_id = c.id
+      JOIN tomo t ON p.tomo_id = t.id
+      WHERE p.id = ?
+    `).get(req.params.id);
+
+    if (!pedido) {
+      return res.status(404).json({ success: false, message: 'Pedido no encontrado' });
     }
 
-    const fullPath = path.isAbsolute(doc.ruta_almacenamiento) 
-      ? doc.ruta_almacenamiento 
-      : path.join(__dirname, '..', doc.ruta_almacenamiento);
+    // Documentos que componen el pedido (Comprobante, Orden, Cotización, Cláusulas)
+    const documentos = db.prepare(`
+      SELECT * FROM documento_pedido WHERE pedido_id = ? ORDER BY id ASC
+    `).all(req.params.id);
+
+    // Renglones / Ítems de la tabla del pedido
+    const items = db.prepare(`
+      SELECT * FROM pedido_item WHERE pedido_id = ? ORDER BY numero_linea ASC, id ASC
+    `).all(req.params.id);
+
+    // Entregas parciales manuscritas
+    const entregas = db.prepare(`
+      SELECT * FROM entrega_parcial WHERE pedido_id = ? ORDER BY id ASC
+    `).all(req.params.id);
+
+    res.json({
+      success: true,
+      data: {
+        pedido,
+        documentos,
+        items,
+        entregas_parciales: entregas
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// =====================================================================
+// MÓDULO 4: DOCUMENTOS ORIGINALES Y TOMOS FÍSICOS
+// =====================================================================
+app.get('/api/tomos', (req, res) => {
+  try {
+    const tomos = db.prepare(`
+      SELECT 
+        t.*,
+        COUNT(p.id) as total_pedidos,
+        COUNT(DISTINCT p.cliente_id) as total_clientes
+      FROM tomo t
+      LEFT JOIN pedido p ON p.tomo_id = t.id
+      GROUP BY t.id
+      ORDER BY t.ano DESC, t.id ASC
+    `).all();
+
+    res.json({ success: true, data: tomos });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+app.get('/api/tomos/:id/descargar', (req, res) => {
+  try {
+    const tomo = db.prepare('SELECT * FROM tomo WHERE id = ?').get(req.params.id);
+    if (!tomo || !tomo.nombre_archivo_pdf) {
+      return res.status(404).json({ success: false, message: 'Tomo o archivo no encontrado' });
+    }
+
+    const fullPath = path.isAbsolute(tomo.ruta_pdf)
+      ? tomo.ruta_pdf
+      : path.join(__dirname, '..', tomo.ruta_pdf || path.join('DOCUMENTOS', tomo.nombre_archivo_pdf));
 
     if (!fs.existsSync(fullPath)) {
       return res.status(404).json({ success: false, message: 'Archivo físico no hallado en el disco' });
     }
 
-    res.download(fullPath, doc.nombre_archivo);
+    res.download(fullPath, tomo.nombre_archivo_pdf);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-// 5. Visualizar Archivo PDF en el Navegador (Stream inline)
-app.get('/api/documentos/:id/preview', (req, res) => {
+app.get('/api/tomos/:id/preview', (req, res) => {
   try {
-    const doc = db.prepare('SELECT * FROM documento_origen WHERE id = ?').get(req.params.id);
-    if (!doc) {
-      return res.status(404).json({ success: false, message: 'Documento no encontrado' });
+    const tomo = db.prepare('SELECT * FROM tomo WHERE id = ?').get(req.params.id);
+    if (!tomo || !tomo.nombre_archivo_pdf) {
+      return res.status(404).json({ success: false, message: 'Tomo no encontrado' });
     }
 
-    const fullPath = path.isAbsolute(doc.ruta_almacenamiento) 
-      ? doc.ruta_almacenamiento 
-      : path.join(__dirname, '..', doc.ruta_almacenamiento);
+    const fullPath = path.isAbsolute(tomo.ruta_pdf)
+      ? tomo.ruta_pdf
+      : path.join(__dirname, '..', tomo.ruta_pdf || path.join('DOCUMENTOS', tomo.nombre_archivo_pdf));
 
     if (!fs.existsSync(fullPath)) {
       return res.status(404).json({ success: false, message: 'Archivo físico no hallado en el disco' });
     }
 
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="${doc.nombre_archivo}"`);
+    res.setHeader('Content-Disposition', `inline; filename="${tomo.nombre_archivo_pdf}"`);
     fs.createReadStream(fullPath).pipe(res);
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-// 6. Obtener Páginas y Metadatos de un Documento
-app.get('/api/documentos/:id/paginas', (req, res) => {
+// =====================================================================
+// MÓDULO 5: DIGITALIZACIÓN, CARGA DE ARCHIVOS Y OCR
+// =====================================================================
+app.post('/api/digitalizar/upload', upload.single('archivo'), (req, res) => {
   try {
-    const paginas = db.prepare(`
-      SELECT 
-        dp.id,
-        dp.numero_pagina,
-        dp.rotacion_grados,
-        dp.legibilidad,
-        dp.texto_extraido,
-        dp.metadatos_gemini_json,
-        dp.fecha_procesamiento
-      FROM documento_pagina dp
-      WHERE dp.documento_origen_id = ?
-      ORDER BY dp.numero_pagina ASC
-    `).all(req.params.id);
-
-    res.json({ success: true, data: paginas.map(p => ({
-      ...p,
-      metadatos_gemini: JSON.parse(p.metadatos_gemini_json || '{}')
-    }))});
-  } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
-  }
-});
-
-// 7. Búsqueda RAG (Retrieval-Augmented Generation) sobre el archivo digital
-app.post('/api/rag/buscar', (req, res) => {
-  try {
-    const { query } = req.body;
-    if (!query || typeof query !== 'string') {
-      return res.status(400).json({ success: false, message: 'Se requiere el campo "query"' });
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: 'No se envió ningún archivo' });
     }
 
-    const terminos = query
-      .toLowerCase()
-      .replace(/[,;.:?!()"'/\\]/g, ' ')
-      .split(/\s+/)
-      .filter(t => t.length > 2);
+    const { tomoTitulo, tomoAno, clienteNombre } = req.body;
 
-    // 1. Búsqueda en Chunks de RAG
-    const allChunks = db.prepare(`
-      SELECT 
-        rc.id,
-        rc.contenido_texto,
-        rc.metadata_json,
-        doc.id as doc_id,
-        doc.nombre_archivo,
-        dp.numero_pagina,
-        dp.rotacion_grados,
-        dp.legibilidad
-      FROM rag_document_chunk rc
-      JOIN documento_origen doc ON rc.documento_origen_id = doc.id
-      JOIN documento_pagina dp ON rc.documento_pagina_id = dp.id
-    `).all();
-
-    // 2. Búsqueda en Ítems históricos de la base de datos
-    const allItems = db.prepare(`
-      SELECT 
-        ci.id,
-        ci.ano_historico,
-        ci.codigo_leido,
-        ci.descripcion_leida,
-        ci.cantidad,
-        ci.unidad,
-        c.nombre_normalizado as cliente_nombre,
-        c.codigo_cliente,
-        doc.id as doc_id,
-        doc.nombre_archivo
-      FROM comprobante_item ci
-      JOIN documento_fiscal df ON ci.documento_fiscal_id = df.id
-      JOIN cliente c ON df.cliente_id = c.id
-      LEFT JOIN documento_origen doc ON df.documento_origen_id = doc.id
-    `).all();
-
-    // Calificar relevancia
-    const scoredChunks = allChunks.map(chunk => {
-      let score = 0;
-      const lower = chunk.contenido_texto.toLowerCase();
-      terminos.forEach(t => {
-        if (lower.includes(t)) score += 3;
-      });
-      return { ...chunk, score, meta: JSON.parse(chunk.metadata_json || '{}') };
-    }).filter(c => c.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
-
-    const scoredItems = allItems.map(item => {
-      let score = 0;
-      const text = `${item.cliente_nombre} ${item.codigo_leido} ${item.descripcion_leida} ${item.ano_historico}`.toLowerCase();
-      terminos.forEach(t => {
-        if (text.includes(t)) score += 2;
-      });
-      return { ...item, score };
-    }).filter(i => i.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
-
-    // Sintetizar respuesta tipo RAG
-    let sintesis = '';
-    if (scoredChunks.length > 0 || scoredItems.length > 0) {
-      const topItems = scoredItems.map(i => `• ${i.cliente_nombre} (${i.ano_historico}): ${i.codigo_leido || ''} - ${i.descripcion_leida} | Cantidad: ${i.cantidad} ${i.unidad} [Archivo: ${i.nombre_archivo || 'N/A'}]`).join('\n');
-      const topDocs = scoredChunks.map(c => `• ${c.nombre_archivo} (Pág. ${c.numero_pagina}): ${c.meta.tipo_documento || 'Doc'} Nº ${c.meta.numero || 'S/N'} (${c.meta.cliente || 'MAMUSA'})`).join('\n');
-      
-      sintesis = `Se encontraron coincidencias verificadas en la base de datos de la Sucursal Guayana:\n\n**Artículos / Pedidos Relacionados:**\n${topItems || 'Ningún renglón directo, pero sí expedientes escaneados.'}\n\n**Documentos Fuente:**\n${topDocs}`;
-    } else {
-      sintesis = `No se hallaron coincidencias exactas para "${query}". Intente buscar por código MAMUSA (ej: MM-11117001300), cliente (ej: Orinoco Iron, Bauxilum, Ferrominera) o año (ej: 2016).`;
-    }
+    const resultadoOcr = procesarDocumentoOcr({
+      filePath: req.file.path,
+      originalName: req.file.originalname,
+      tomoTitulo,
+      tomoAno,
+      clienteNombre
+    });
 
     res.json({
       success: true,
-      query,
-      respuesta_rag: sintesis,
-      fuentes_documentos: scoredChunks.map(sc => ({
-        documento_id: sc.doc_id,
-        nombre_archivo: sc.nombre_archivo,
-        numero_pagina: sc.numero_pagina,
-        contenido: sc.contenido_texto,
-        relevancia: sc.score,
-        url_descarga: `/api/documentos/${sc.doc_id}/descargar`,
-        url_preview: `/api/documentos/${sc.doc_id}/preview`
-      })),
-      coincidencias_items: scoredItems
+      message: 'Archivo procesado con OCR y estructurado en la base de datos con éxito',
+      data: resultadoOcr
     });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
 });
 
-// Iniciar servidor
-// SPA fallback
+app.get('/api/ocr/historial', (req, res) => {
+  try {
+    const historial = db.prepare(`
+      SELECT o.*, t.titulo as tomo_titulo, t.ano as tomo_ano
+      FROM ocr_registro o
+      LEFT JOIN tomo t ON o.tomo_id = t.id
+      ORDER BY o.id DESC
+      LIMIT 15
+    `).all();
+
+    res.json({ success: true, data: historial });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// =====================================================================
+// ASISTENTE RAG (Búsqueda Semántica sobre Chunks y Pedidos)
+// =====================================================================
+app.post('/api/rag/buscar', (req, res) => {
+  try {
+    const { query } = req.body;
+    if (!query) return res.status(400).json({ success: false, message: 'Query requerida' });
+
+    const terminos = query.toLowerCase().split(/\s+/).filter(t => t.length > 2);
+
+    const allChunks = db.prepare(`
+      SELECT 
+        rc.*,
+        t.titulo as tomo_titulo,
+        t.ano as tomo_ano,
+        t.nombre_archivo_pdf
+      FROM rag_document_chunk rc
+      JOIN tomo t ON rc.tomo_id = t.id
+    `).all();
+
+    const scored = allChunks.map(c => {
+      let score = 0;
+      const text = c.contenido_texto.toLowerCase();
+      terminos.forEach(t => {
+        if (text.includes(t)) score += 3;
+      });
+      return { ...c, score };
+    }).filter(c => c.score > 0).sort((a,b) => b.score - a.score).slice(0, 5);
+
+    let sintesis = '';
+    if (scored.length > 0) {
+      sintesis = `Se encontraron coincidencias verificadas en los Tomos y Expedientes de la Sucursal Guayana:\n\n` +
+        scored.map(sc => `• Tomo: "${sc.tomo_titulo}" (${sc.tomo_ano}) | Archivo: ${sc.nombre_archivo_pdf}\n  ${sc.contenido_texto.slice(0, 220)}...`).join('\n\n');
+    } else {
+      sintesis = `No se hallaron coincidencias exactas para "${query}". Intente buscar por Tomo (ej: Pedidos Pendientes por Despachar 2018), Cliente (ej: Orinoco Iron, Bauxilum) o Código (ej: MM-11117001300).`;
+    }
+
+    res.json({
+      success: true,
+      query,
+      respuesta_rag: sintesis,
+      fuentes: scored
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Fallback SPA
 app.use((req, res, next) => {
   if (req.method !== 'GET' || req.path.startsWith('/api') || req.path.startsWith('/archivos')) {
     return next();

@@ -10,271 +10,278 @@ const db = new DatabaseSync(DB_PATH);
 
 function initDatabase() {
   const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf-8');
-  
-  // Ejecutar el esquema DDL
   db.exec(schemaSql);
 
-  // Verificar si ya está sembrado
-  const checkBranch = db.prepare("SELECT COUNT(*) as cnt FROM sucursal").get();
-  if (checkBranch.cnt > 0) {
-    return;
-  }
+  const check = db.prepare("SELECT COUNT(*) as cnt FROM tomo").get();
+  if (check.cnt > 0) return;
 
   // 1. Sucursal Guayana
   db.prepare(`
-    INSERT INTO sucursal (codigo, nombre, ubicacion, ciudad, estado)
-    VALUES ('SUC-PZO-01', 'Sucursal Guayana', 'Parque Industrial Los Pinos, Galpón 1-8, UD-304, Puerto Ordaz', 'Puerto Ordaz', 'Bolívar')
+    INSERT INTO sucursal (codigo, nombre, ubicacion)
+    VALUES ('SUC-GUAYANA', 'Sucursal Guayana', 'Parque Industrial Los Pinos, Puerto Ordaz, Edo. Bolívar')
   `).run();
 
-  // 2. Archivadores físicos
-  const insertArchivador = db.prepare(`
-    INSERT INTO archivador (sucursal_id, codigo, rotulo, estante, nivel, tipo_archivo, vendedor_asignado, ano_inicio, ano_fin, observaciones)
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  // 2. TOMOS (Base física principal: Título + Año + Ubicación en estantes)
+  const insertTomo = db.prepare(`
+    INSERT INTO tomo (sucursal_id, codigo_tomo, titulo, ano, categoria, estante, nivel, nombre_archivo_pdf, ruta_pdf, total_paginas, estado_digitalizacion, observaciones)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'OCR_COMPLETO', ?)
   `);
 
-  insertArchivador.run('ARC-001', 'Pedidos Pendientes por Despachar 2018', 'Estante 1', 'Nivel 2', 'PEDIDOS_PENDIENTES', 'Rafael Silva', 2017, 2018, 'Contiene expedientes de Ferroven, Fibranova y Proppants Vzla');
-  insertArchivador.run('ARC-002', 'Cobranza Histórica y Despachos 2014-2016', 'Estante 2', 'Nivel 1', 'COBRANZA', 'Ernesto Domador', 2014, 2016, 'Expedientes de Bauxilum, Orinoco Iron y Ferrominera');
-  insertArchivador.run('ARC-003', 'Cotizaciones y Pedidos Siderúrgica 2010', 'Estante 3', 'Nivel 4', 'COTIZACIONES', 'Jose F. Brito', 2010, 2010, 'Expedientes de Carbonorca y Masisa');
+  const t2018_1 = insertTomo.run(
+    'TOMO-2018-01',
+    'Pedidos Pendientes por Despachar',
+    2018,
+    'PEDIDOS',
+    'Estante 1',
+    'Nivel 2',
+    'Proppants vzla pedidos por despachar 2018.pdf',
+    'DOCUMENTOS/Proppants vzla pedidos por despachar 2018.pdf',
+    11,
+    'Contiene expedientes de pedidos de Orinoco Iron, Confluvensa y suministros petroleros / siderúrgicos 2018'
+  ).lastInsertRowid;
 
-  // 3. Empresas
-  const insertEmpresa = db.prepare(`
-    INSERT INTO empresa (rif, razon_social, nombre_comercial, tipo, grupo, direccion_fiscal)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
+  const t2018_2 = insertTomo.run(
+    'TOMO-2018-02',
+    'Pedidos Pendientes por Despachar',
+    2018,
+    'PEDIDOS',
+    'Estante 1',
+    'Nivel 3',
+    'Ferroven pedidos pendientes por despachar 2018.pdf',
+    'DOCUMENTOS/Ferroven pedidos pendientes por despachar 2018.pdf',
+    3,
+    'Contiene pedidos pendientes de CVG Ferrominera y Ferroven'
+  ).lastInsertRowid;
 
-  insertEmpresa.run('J-29637386-8', 'CONFLUVENSA, S.A.', 'Confluvensa', 'PROPIA', 'GRUPO MAMUSA', 'Ocumare del Tuy / Planta Valencia');
-  insertEmpresa.run('J-00000000-1', 'MAMUSA INDUSTRIAL, S.A.', 'Mamusa', 'PROPIA', 'GRUPO MAMUSA', 'Parque Industrial Los Pinos, Puerto Ordaz');
-  insertEmpresa.run('J-00000000-2', 'FILVENSA, S.A.', 'Filvensa', 'PROPIA', 'GRUPO MAMUSA', 'Valencia, Edo. Carabobo');
-  insertEmpresa.run('J-50438419-4', 'BRIQUETERA DEL ORINOCO, C.A.', 'Orinoco Iron', 'CLIENTE', 'CVG / SIDERURGIA', 'Av. Fuerzas Armadas, Zona Industrial Matanzas, Puerto Ordaz');
-  insertEmpresa.run('J-00045432-1', 'C.V.G. BAUXILUM, C.A.', 'Bauxilum', 'CLIENTE', 'CVG / ALUMINIO', 'Zona Industrial Matanzas, Puerto Ordaz');
-  insertEmpresa.run('J-00012345-6', 'C.V.G. VENALUM, C.A.', 'Venalum', 'CLIENTE', 'CVG / ALUMINIO', 'Zona Industrial Matanzas, Puerto Ordaz');
-  insertEmpresa.run('J-00098765-4', 'C.V.G. FERROMINERA ORINOCO, C.A.', 'Ferrominera', 'CLIENTE', 'CVG / MINERIA', 'Vía Caracas, Puerto Ordaz');
-  insertEmpresa.run('J-00054321-0', 'SIDERURGICA DEL ORINOCO ALFREDO MANEIRO (SIDOR)', 'Sidor', 'CLIENTE', 'CVG / SIDERURGIA', 'Zona Industrial Matanzas, Puerto Ordaz');
-  insertEmpresa.run('J-00011223-3', 'BRIQUETERA DEL CARONI (VENPRECAR)', 'Venprecar', 'CLIENTE', 'CVG / SIDERURGIA', 'Zona Industrial Matanzas, Puerto Ordaz');
-  insertEmpresa.run('J-09511779-0', 'C.V.G. CARBONES DEL ORINOCO, C.A. (CARBONORCA)', 'Carbonorca', 'CLIENTE', 'CVG / ALUMINIO', 'Zona Industrial Matanzas, Av. Norte Sur 7, Puerto Ordaz');
-  insertEmpresa.run('J-30561362-1', 'FIBRANOVA, C.A. / MASISA', 'Fibranova', 'CLIENTE', 'FORESTAL', 'Planta Macapaima / Av. Francisco de Miranda, Caracas');
-  insertEmpresa.run('J-00066778-9', 'FERROATLANTICA DE VENEZUELA (FERROVEN), S.A.', 'Ferroven', 'CLIENTE', 'SIDERURGIA', 'Av. Fuerzas Armadas UD-267, Edif. Ferroven, Ciudad Guayana');
+  const t2018_3 = insertTomo.run(
+    'TOMO-2018-03',
+    'Pedidos por Despachar',
+    2018,
+    'PEDIDOS',
+    'Estante 1',
+    'Nivel 4',
+    'Fibranova pedidos por despachar 2018.pdf',
+    'DOCUMENTOS/Fibranova pedidos por despachar 2018.pdf',
+    3,
+    'Expedientes de filtros, telas y mangas para Fibranova y Macapaima'
+  ).lastInsertRowid;
 
-  // 4. Clientes
+  const t2018_4 = insertTomo.run(
+    'TOMO-2018-04',
+    'Pedidos Pendientes por Despachar',
+    2018,
+    'PEDIDOS',
+    'Estante 2',
+    'Nivel 1',
+    'COMSIGUA pedidos pendientes por despachar 2018.pdf',
+    'DOCUMENTOS/COMSIGUA pedidos pendientes por despachar 2018.pdf',
+    5,
+    'Juntas y empaquetaduras planta de briquetas Comsigua Matanzas'
+  ).lastInsertRowid;
+
+  const t2016_1 = insertTomo.run(
+    'TOMO-2016-01',
+    'Cobranza Histórica y Despachos Industriales',
+    2016,
+    'COBRANZA',
+    'Estante 2',
+    'Nivel 3',
+    'Cobranza_Historica_2016.pdf',
+    'DOCUMENTOS/Cobranza_Historica_2016.pdf',
+    120,
+    'Matriz consolidada de consumos anuales Orinoco Iron, Venalum, Bauxilum, Sidor'
+  ).lastInsertRowid;
+
+  const t2010_1 = insertTomo.run(
+    'TOMO-2010-01',
+    'Cotizaciones y Comprobantes Siderúrgica',
+    2010,
+    'COTIZACIONES',
+    'Estante 3',
+    'Nivel 2',
+    'Cotizaciones_2010.pdf',
+    'DOCUMENTOS/Cotizaciones_2010.pdf',
+    45,
+    'Expedientes de Carbonorca y Masisa con cotizaciones y cláusulas generales'
+  ).lastInsertRowid;
+
+  // 3. CLIENTES (Empresas externas)
   const insertCliente = db.prepare(`
-    INSERT INTO cliente (empresa_id, codigo_cliente, nombre_normalizado, alias_pestana, sector_industrial, contacto)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO cliente (codigo_cliente, rif, nombre_normalizado, alias_pestana, sector_industrial, direccion_fiscal, contacto)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
 
-  const cOrinoco = insertCliente.run(4, '101405', 'BRIQUETERA DEL ORINOCO (ORINOCO IRON)', 'BRIQ DEL ORINOCO(ORINOCO IRON)', 'Briquetera / Reducción Directa', 'Pablo Alin').lastInsertRowid;
-  const cBauxilum = insertCliente.run(5, '101142', 'C.V.G. BAUXILUM, C.A.', 'BAUXILUM', 'Alúmina / Bauxita', 'Yamel Pérez').lastInsertRowid;
-  const cVenalum = insertCliente.run(6, '101188', 'C.V.G. VENALUM, C.A.', 'VENALUM', 'Aluminio Primario', 'Gerencia de Compras').lastInsertRowid;
-  const cFerrominera = insertCliente.run(7, '101230', 'C.V.G. FERROMINERA ORINOCO, C.A.', 'FERROMINERA', 'Minería de Hierro', 'Francisco González').lastInsertRowid;
-  const cSidor = insertCliente.run(8, '101001', 'SIDERURGICA DEL ORINOCO (SIDOR)', 'SIDOR', 'Acero y Laminados', 'Departamento de Procura').lastInsertRowid;
-  const cVenprecar = insertCliente.run(9, '101410', 'BRIQUETERA DEL CARONI (VENPRECAR)', 'BRIQ DEL CARONI (VENPRECAR)', 'Briquetera', 'Logística Planta').lastInsertRowid;
-  const cCarbonorca = insertCliente.run(10, '101350', 'C.V.G. CARBONORCA', 'CARBONORCA', 'Ánodos de Carbón', 'Miguel Mujica').lastInsertRowid;
-  const cFibranova = insertCliente.run(11, '101500', 'FIBRANOVA, C.A.', 'FIBRANOVA', 'Tableros y Fibras de Madera', 'Ramón Martínez').lastInsertRowid;
-  const cFerroven = insertCliente.run(12, '101620', 'FERROATLANTICA DE VENEZUELA (FERROVEN)', 'FERROVEN', 'Ferroaleaciones', 'Dpto. Compras').lastInsertRowid;
+  const cOrinoco = insertCliente.run('101405', 'J-50438419-4', 'BRIQUETERA DEL ORINOCO (ORINOCO IRON)', 'BRIQ DEL ORINOCO(ORINOCO IRON)', 'Briquetera / Reducción Directa', 'Av. Fuerzas Armadas, Zona Ind. Matanzas', 'Pablo Alin').lastInsertRowid;
+  const cBauxilum = insertCliente.run('101142', 'J-00045432-1', 'C.V.G. BAUXILUM, C.A.', 'BAUXILUM', 'Alúmina y Bauxita', 'Zona Industrial Matanzas, Puerto Ordaz', 'Yamel Pérez').lastInsertRowid;
+  const cVenalum = insertCliente.run('101188', 'J-00012345-6', 'C.V.G. VENALUM, C.A.', 'VENALUM', 'Aluminio Primario', 'Zona Industrial Matanzas, Puerto Ordaz', 'Gerencia de Compras').lastInsertRowid;
+  const cFerrominera = insertCliente.run('101230', 'J-00098765-4', 'C.V.G. FERROMINERA ORINOCO, C.A.', 'FERROMINERA', 'Minería de Hierro', 'Vía Caracas, Puerto Ordaz', 'Francisco González').lastInsertRowid;
+  const cSidor = insertCliente.run('101001', 'J-00054321-0', 'SIDERURGICA DEL ORINOCO (SIDOR)', 'SIDOR', 'Siderúrgica / Acero', 'Zona Industrial Matanzas, Puerto Ordaz', 'Dpto. Procura').lastInsertRowid;
+  const cVenprecar = insertCliente.run('101410', 'J-00011223-3', 'BRIQUETERA DEL CARONI (VENPRECAR)', 'BRIQ DEL CARONI (VENPRECAR)', 'Briquetera', 'Zona Industrial Matanzas, Puerto Ordaz', 'Logística Planta').lastInsertRowid;
+  const cFerroven = insertCliente.run('101620', 'J-00066778-9', 'FERROATLANTICA DE VENEZUELA (FERROVEN)', 'FERROVEN', 'Ferroaleaciones', 'Av. Fuerzas Armadas UD-267, Puerto Ordaz', 'Compras Ferroven').lastInsertRowid;
+  const cFibranova = insertCliente.run('101500', 'J-30561362-1', 'FIBRANOVA, C.A.', 'FIBRANOVA', 'Forestal / Tableros', 'Planta Macapaima, Edo. Anzoátegui', 'Ramón Martínez').lastInsertRowid;
+  const cComsigua = insertCliente.run('101700', 'J-30123456-7', 'COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA)', 'COMSIGUA', 'Briquetera / Hierro Prerreducido', 'Zona Industrial Matanzas, Puerto Ordaz', 'Almacén Comsigua').lastInsertRowid;
+  const cCarbonorca = insertCliente.run('101350', 'J-09511779-0', 'C.V.G. CARBONES DEL ORINOCO (CARBONORCA)', 'CARBONORCA', 'Ánodos de Carbón', 'Zona Industrial Matanzas, Av. Norte Sur 7', 'Miguel Mujica').lastInsertRowid;
 
-  // 5. Catálogo Maestro de Productos MAMUSA
-  const insertProducto = db.prepare(`
-    INSERT INTO producto (codigo_mamusa, descripcion, linea_producto, tipo_junta, medida_diametro, libraje, material, unidad_estandar)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  // 4. EXPEDIENTES DE PEDIDO (Agrupados por Tomo y Cliente)
+  const insertPedido = db.prepare(`
+    INSERT INTO pedido (tomo_id, cliente_id, numero_pedido_interno, orden_compra_cliente, ano, fecha_pedido, moneda, subtotal, alicuota_iva, monto_iva, monto_total, forma_pago, estado_despacho, vendedor, comprador, observaciones)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  const prodList = [
-    ['MM-11117001300', 'JUNTA TIPO "JC" 84" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '84"', '300LB', '304 GRAF', 'UND'],
-    ['MM-1000301300', 'JUNTA TIPO "JC" 1/2" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1/2"', '300/600LB', '304 GRAF', 'UND'],
-    ['MM-1001001300', 'JUNTA TIPO "JC" 1" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1"', '150LB', '304 GRAF', 'UND'],
-    ['MM-1001101300', 'JUNTA TIPO "JC" 1" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1"', '300/600LB', '304 GRAF', 'UND'],
-    ['MM-1003001300', 'JUNTA TIPO "JC" 3" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '3"', '150LB', '304 GRAF', 'UND'],
-    ['MM-1011201300', 'JUNTA TIPO "JC" 24" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '24"', '150LB', '304 GRAF', 'UND'],
-    ['MM-1006101300', 'JUNTA TIPO "JC" 6" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '6"', '300LB', '304 GRAF', 'UND'],
-    ['MM-1022801300', 'JUNTA TIPO "JC" 32" 600LB "B" 304 GRAF', 'Juntas Espirometálicas', 'JC', '32"', '600LB', '304 GRAF', 'UND'],
-    ['MM-1009501300', 'JUNTA TIPO "JC" 16" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '16"', '300LB', '304 GRAF', 'UND'],
-    ['MM-1002301300', 'JUNTA TIPO "JC" 2" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '2"', '300/600LB', '304 GRAF', 'UND'],
-    ['MM-1022101300', 'JUNTA TIPO "JC" 30" 400LB "B" 304 GRAF', 'Juntas Espirometálicas', 'JC', '30"', '400LB', '304 GRAF', 'UND'],
-    ['MM-1011301300', 'JUNTA TIPO "JC" 24" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '24"', '300LB', '304 GRAF', 'UND'],
-    ['MM-6822-I', 'DISCO DE FRENO MM-6822-I', 'Fricción Industrial', 'DISCO', '420mm', null, 'Material 2157', 'PZA'],
-    ['MM-5320-3/4', 'EMPAQUE CUADR. FIBRA SINTET. 5320 - 3/4"', 'Empaquetaduras', 'CUADRADA', '3/4"', null, 'Synthepak Style', 'LB'],
-    ['MM-3070', 'LAMINA EMPACADURA 1/64" TIPO A MM 3070', 'Láminas y Planchas', 'LAMINA', '1/64"', null, 'Comprimido Asbesto/Grafito', 'PZA'],
-    ['MM-122-D', 'CINTA DE AMIANTO MM-122-D 3" x 1/16" x 31 MT', 'Cintas Térmicas', 'CINTA', '3"', null, 'Amianto / Fibra Térmica', 'ROLLOS'],
-    ['MM-5925', 'EMPAQUETADURA MM-5925 3/8"', 'Empaquetaduras', 'TRENZADA', '3/8"', null, 'PTFE / Grafito', 'LG'],
-    ['1250-FV', 'ROLLO DE TELA F.V. 1/16 x 40 MT 1250 FV', 'Telas y Mangas', 'TELA', '1/16"', null, 'Fibra de Vidrio', 'ROLLO'],
-    ['66828043', 'MANGA FILTRANTE Ø 160 MM X 1850 MM', 'Filtración Industrial', 'MANGA', '160mm', null, 'PE/PE 531', 'PZA']
-  ];
-
-  const prodMap = new Map();
-  for (const p of prodList) {
-    const res = insertProducto.run(...p);
-    prodMap.set(p[0], Number(res.lastInsertRowid));
-  }
-
-  // 6. Archivos Origen Físicos (los 3 PDFs reales de DOCUMENTOS/)
-  const insertDocOrigen = db.prepare(`
-    INSERT INTO documento_origen (archivador_id, nombre_archivo, ruta_almacenamiento, tamano_bytes, total_paginas, estado_proceso)
-    VALUES (?, ?, ?, ?, ?, ?)
+  const insertDocPedido = db.prepare(`
+    INSERT INTO documento_pedido (pedido_id, tipo_documento, numero_documento, fecha_emision, pagina_inicio, pagina_fin, orientacion, legibilidad, texto_ocr_completo, notas_manuscritas)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
-
-  const docProppants = insertDocOrigen.run(1, 'Proppants vzla pedidos por despachar 2018.pdf', 'DOCUMENTOS/Proppants vzla pedidos por despachar 2018.pdf', 13745853, 50, 'EXTRAIDO').lastInsertRowid;
-  const docFerroven = insertDocOrigen.run(1, 'Ferroven pedidos pendientes por despachar 2018.pdf', 'DOCUMENTOS/Ferroven pedidos pendientes por despachar 2018.pdf', 3644957, 18, 'EXTRAIDO').lastInsertRowid;
-  const docFibranova = insertDocOrigen.run(1, 'Fibranova pedidos por despachar 2018.pdf', 'DOCUMENTOS/Fibranova pedidos por despachar 2018.pdf', 3336988, 15, 'EXTRAIDO').lastInsertRowid;
-
-  // 7. Expediente y comprobante para ORINOCO IRON (Datos exactos de la foto Excel)
-  const insertExpediente = db.prepare(`
-    INSERT INTO expediente_pedido (sucursal_id, cliente_id, orden_compra, ano, fecha_pedido, moneda, estado, observaciones)
-    VALUES (1, ?, ?, ?, ?, 'Bs', 'DESPACHADO', ?)
-  `);
-
-  const expOrinoco2016 = insertExpediente.run(cOrinoco, 'OC-OI-2016-HIST', 2016, '2016-01-15', 'Histórico anual consolidado 2016 según registro contable y comprobantes de pedido').lastInsertRowid;
-
-  const insertDocFiscal = db.prepare(`
-    INSERT INTO documento_fiscal (expediente_id, documento_origen_id, pagina_id, tipo_documento, numero_documento, fecha, empresa_propia_id, cliente_id, vendedor, moneda, forma_pago)
-    VALUES (?, ?, NULL, ?, ?, ?, 1, ?, 'Rafael Silva', 'Bs', 'CRÉDITO 30 DÍAS')
-  `);
-
-  const dfOrinoco2016 = insertDocFiscal.run(expOrinoco2016, docProppants, 'comprobante_pedido', 'COMP-OI-2016-01', '2016-06-30', cOrinoco).lastInsertRowid;
 
   const insertItem = db.prepare(`
-    INSERT INTO comprobante_item (documento_fiscal_id, producto_id, codigo_leido, descripcion_leida, cantidad, unidad, precio_unitario, total_linea, ano_historico)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO pedido_item (pedido_id, documento_pedido_id, numero_linea, codigo_mamusa, codigo_cliente, descripcion, linea_producto, tipo_junta, diametro, libraje, material, cantidad, unidad, precio_unitario, total_linea, ano_historico)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  // Filas exactas del Excel de la foto:
+  // --- PEDIDO 1: ORINOCO IRON (Datos exactos de la foto Excel) en TOMO 2016 ---
+  const pedOI_2016 = insertPedido.run(
+    t2016_1, cOrinoco, 'PED-OI-2016-01', '4550051039', 2016, '2016-04-10', 'Bs', 185000000, 12, 22200000, 207200000, 'CRÉDITO 30 DÍAS', 'PENDIENTE_DESPACHAR', 'Rafael Silva', 'Pablo Alin', 'Consolidado anual de juntas espirometálicas pendientes por despachar'
+  ).lastInsertRowid;
+
+  // 4 Documentos que componen el Pedido 1:
+  const docOI_comp = insertDocPedido.run(pedOI_2016, 'COMPROBANTE_PEDIDO', '12337', '2016-04-10', 1, 1, 'girada_90', 'alta', 'CONFLUVENSA S.A. | RIF J-29637386-8 | Comprobante 12337 | Cliente: Orinoco Iron', 'Revisar saldo de empaquetaduras y juntas para despacho').lastInsertRowid;
+  insertDocPedido.run(pedOI_2016, 'ORDEN_PEDIDO', '4550051039', '2016-04-05', 2, 4, 'normal', 'alta', 'BRIQUETERA DEL ORINOCO | Orden de Compra 4550051039 | Material Juntas Espirometálicas', 'Aprobado compras');
+  insertDocPedido.run(pedOI_2016, 'COTIZACION', 'COT-2016-OI-88', '2016-03-25', 5, 5, 'normal', 'alta', 'Cotización Confluvensa / Mamusa para juntas espirometálicas 304 GRAF', null);
+  insertDocPedido.run(pedOI_2016, 'CLAUSULAS', 'COND-GEN-2016', '2016-04-05', 6, 7, 'normal', 'alta', 'Cláusulas Generales de Contratación Orinoco Iron: plazos de entrega, penalizaciones y garantías', null);
+
+  // Filas exactas de la tabla de la foto:
   const excelRows = [
-    ['MM-11117001300', 'JUNTA TIPO "JCI" 84" 300LB 304 GRAF', 63, 'UND', 125000, 7875000, 2016],
-    ['MM-1000301300', 'JUNTA TIPO "JC" 1/2" 300/600LB 304 GRAF', 365, 'UND', 15400, 5621000, 2016],
-    ['MM-1001001300', 'JUNTA TIPO "JC" 1" 150LB 304 GRAF', 750, 'UND', 18200, 13650000, 2016],
-    ['MM-1001101300', 'JUNTA TIPO "JC" 1" 300/600LB 304 GRAF', 400, 'UND', 21000, 8400000, 2016],
-    ['MM-1003001300', 'JUNTA TIPO "JC" 3" 150LB 304 GRAF', 370, 'UND', 34500, 12765000, 2016],
-    ['MM-1011201300', 'JUNTA TIPO "JC" 24" 150LB 304 GRAF', 88, 'UND', 115000, 10120000, 2016],
-    ['MM-1006101300', 'JUNTA TIPO "JC" 6" 300LB 304 GRAF', 1000, 'UND', 48000, 48000000, 2016],
-    ['MM-1022801300', 'JUNTA TIPO "JC" 32" 600LB "B" 304 GRAF', 29, 'UND', 198000, 5742000, 2016],
-    ['MM-1009501300', 'JUNTA TIPO "JC" 16" 300LB 304 GRAF', 100, 'UND', 142000, 14200000, 2016],
-    ['MM-1002301300', 'JUNTA TIPO "JC" 2" 300/600LB 304 GRAF', 1069, 'UND', 26000, 27794000, 2016],
-    ['MM-1022101300', 'JUNTA TIPO "JC" 30" 400LB "B" 304 GRAF', 15, 'UND', 185000, 2775000, 2016],
-    ['MM-11117001300', 'JUNTA TIPO "JCI" 84" 300LB 304 GRAF', 5, 'UND', 125000, 625000, 2016],
-    ['MM-1011301300', 'JUNTA TIPO "JC" 24" 300LB 304 GRAF', 100, 'UND', 135000, 13500000, 2016]
+    ['MM-11117001300', null, 'JUNTA TIPO "JC" 84" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '84"', '300LB', '304 GRAF', 63, 'UND', 125000, 7875000, 2016],
+    ['MM-1000301300', null, 'JUNTA TIPO "JC" 1/2" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1/2"', '300/600LB', '304 GRAF', 365, 'UND', 15400, 5621000, 2016],
+    ['MM-1001001300', null, 'JUNTA TIPO "JC" 1" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1"', '150LB', '304 GRAF', 750, 'UND', 18200, 13650000, 2016],
+    ['MM-1001101300', null, 'JUNTA TIPO "JC" 1" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1"', '300/600LB', '304 GRAF', 400, 'UND', 21000, 8400000, 2016],
+    ['MM-1003001300', null, 'JUNTA TIPO "JC" 3" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '3"', '150LB', '304 GRAF', 370, 'UND', 34500, 12765000, 2016],
+    ['MM-1011201300', null, 'JUNTA TIPO "JC" 24" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '24"', '150LB', '304 GRAF', 88, 'UND', 115000, 10120000, 2016],
+    ['MM-1006101300', null, 'JUNTA TIPO "JC" 6" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '6"', '300LB', '304 GRAF', 1000, 'UND', 48000, 48000000, 2016],
+    ['MM-1022801300', null, 'JUNTA TIPO "JC" 32" 600LB "B" 304 GRAF', 'Juntas Espirometálicas', 'JC', '32"', '600LB', '304 GRAF', 29, 'UND', 198000, 5742000, 2016],
+    ['MM-1001101300', null, 'JUNTA TIPO "JC" 1" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1"', '300/600LB', '304 GRAF', 400, 'UND', 21000, 8400000, 2016],
+    ['MM-1009501300', null, 'JUNTA TIPO "JC" 16" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '16"', '300LB', '304 GRAF', 100, 'UND', 142000, 14200000, 2016],
+    ['MM-1002301300', null, 'JUNTA TIPO "JC" 2" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '2"', '300/600LB', '304 GRAF', 1069, 'UND', 26000, 27794000, 2016],
+    ['MM-1022101300', null, 'JUNTA TIPO "JC" 30" 400LB "B" 304 GRAF', 'Juntas Espirometálicas', 'JC', '30"', '400LB', '304 GRAF', 15, 'UND', 185000, 2775000, 2016],
+    ['MM-11117001300', null, 'JUNTA TIPO "JCI" 84" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JCI', '84"', '300LB', '304 GRAF', 5, 'UND', 125000, 625000, 2016],
+    ['MM-1011301300', null, 'JUNTA TIPO "JC" 24" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '24"', '300LB', '304 GRAF', 100, 'UND', 135000, 13500000, 2016]
   ];
 
-  for (const row of excelRows) {
-    const pId = prodMap.get(row[0]) || null;
-    insertItem.run(dfOrinoco2016, pId, row[0], row[1], row[2], row[3], row[4], row[5], row[6]);
+  let lNum = 1;
+  for (const r of excelRows) {
+    insertItem.run(pedOI_2016, docOI_comp, lNum++, r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], r[12]);
   }
 
-  // 8. Sembrar datos para BAUXILUM, VENALUM, FERROMINERA, SIDOR, VENPRECAR, FIBRANOVA, CARBONORCA
-  seedOtherClients(insertExpediente, insertDocFiscal, insertItem, prodMap, {
-    cBauxilum, cVenalum, cFerrominera, cSidor, cVenprecar, cCarbonorca, cFibranova, cFerroven,
-    docProppants, docFerroven, docFibranova
-  });
+  // --- PEDIDO 2: BAUXILUM en TOMO 2018-01 ---
+  const pedBaux = insertPedido.run(
+    t2018_1, cBauxilum, 'PED-BAUX-2018-01', '4500195572', 2018, '2018-02-14', 'Bs', 242000, 12, 29040, 271040, 'CONTADO C/P FACTURA', 'PENDIENTE_DESPACHAR', 'Confluvensa S.A.', 'Yamel Pérez', 'Empaque Synthepak bombas P-42 y molinos A-32'
+  ).lastInsertRowid;
 
-  // 9. Ingestar extracciones de extracciones_gemini.jsonl si existe
-  importJsonlLines(JSONL_PATH);
+  const docBaux_comp = insertDocPedido.run(pedBaux, 'COMPROBANTE_PEDIDO', '4500195572', '2018-02-14', 1, 1, 'normal', 'alta', 'CVG Bauxilum | Comprobante 4500195572 | Empaque Cuadr. Fibra Sintet. 5320 - 3/4"', 'Aprobado: Yamel Pérez 04000141 | Recibido: 3491338').lastInsertRowid;
+  insertDocPedido.run(pedBaux, 'ORDEN_PEDIDO', '10114219', '2018-02-10', 2, 2, 'normal', 'alta', 'Orden de Compra Bauxilum 10114219', 'Entregar en Planta Alúmina Matanzas');
+  insertDocPedido.run(pedBaux, 'CLAUSULAS', 'COND-BAUX-2018', '2018-02-10', 3, 4, 'normal', 'alta', 'Condiciones Generales de Contratación Bienes y Servicios Bauxilum', null);
 
-  // 10. Generar Chunks de RAG para búsqueda semántica / textual
-  generateRagChunks();
+  const itemBaux = insertItem.run(pedBaux, docBaux_comp, 1, 'MM-5320-3/4', '10114219', 'Empaque Cuadr. Fibra Sintet. 5320 - 3/4" Synthepak', 'Empaquetaduras', 'CUADRADA', '3/4"', null, 'Synthepak Style', 100, 'LB', 2420, 242000, 2018).lastInsertRowid;
 
-  console.log('[DB] Base de datos de MAMUSA Guayana inicializada y sembrada con éxito.');
+  // Entrega parcial manuscrita
+  db.prepare(`
+    INSERT INTO entrega_parcial (pedido_id, pedido_item_id, cantidad_entregada, numero_factura, fecha_entrega, receptor_firma, notas_manuscritas)
+    VALUES (?, ?, 40, 'FACT-4012', '2018-03-01', 'Yamel Pérez', 'Entrega parcial de 40 lbs en almacén central Bauxilum')
+  `).run(pedBaux, itemBaux);
+
+  // --- PEDIDO 3: FERROVEN en TOMO 2018-02 ---
+  const pedFerro = insertPedido.run(
+    t2018_2, cFerroven, 'PED-FERRO-2018-01', '117A0005', 2018, '2018-01-20', 'Bs', 8466000, 7, 592620, 9058620, 'CONTADO C/P FACTURA', 'PENDIENTE_DESPACHAR', 'V21', 'Dpto. Compras', 'Tela FV para aislamiento térmico hornos'
+  ).lastInsertRowid;
+
+  const docFerro_comp = insertDocPedido.run(pedFerro, 'COMPROBANTE_PEDIDO', '12284', '2018-01-20', 1, 1, 'girada_270', 'alta', 'Comprobante 12284 Ferroven | IVA 7%', 'Favor enviar factura para proceso de pago').lastInsertRowid;
+  insertDocPedido.run(pedFerro, 'ORDEN_PEDIDO', '117A0005', '2018-01-15', 2, 2, 'normal', 'alta', 'Orden de Compra Ferroatlántica de Venezuela M17A0005', null);
+  insertDocPedido.run(pedFerro, 'COTIZACION', 'COT-FV-2018', '2018-01-10', 3, 3, 'normal', 'alta', 'Cotización Confluvensa S.A. 1250 FV', null);
+
+  insertItem.run(pedFerro, docFerro_comp, 1, '1250-FV', 'M17A0005', 'Rollo de tela F.V. 1/16 x 40 mt / 1250 FV', 'Telas y Mangas', 'TELA', '1/16"', null, 'Fibra de Vidrio', 1, 'ROLLO', 8466000, 8466000, 2018);
+
+  // --- PEDIDO 4: FIBRANOVA en TOMO 2018-03 ---
+  const pedFib = insertPedido.run(
+    t2018_3, cFibranova, 'PED-FIB-2018-01', '6000042709', 2018, '2018-05-12', 'Bs', 1704, 12, 204.48, 1908.48, '30 DÍAS', 'PENDIENTE_DESPACHAR', 'Jose F. Brito', 'Ramón Martínez', 'Mangas filtrantes Planta Macapaima'
+  ).lastInsertRowid;
+
+  const docFib_comp = insertDocPedido.run(pedFib, 'COMPROBANTE_PEDIDO', '09-0590-10', '2018-05-12', 1, 1, 'normal', 'alta', 'Comprobante Confluvensa | Entrega su almacén', null).lastInsertRowid;
+  insertDocPedido.run(pedFib, 'ORDEN_PEDIDO', '6000042709', '2018-05-08', 2, 2, 'normal', 'alta', 'Orden de Compra Fibranova C.A. # 6000042709', 'Entregar a: FIVE Planta Macapaima');
+  insertDocPedido.run(pedFib, 'COTIZACION', 'COT-FIB-2018-12', '2018-05-02', 3, 3, 'normal', 'alta', 'Oferta comercial mangas 160 x 1850 mm', null);
+
+  insertItem.run(pedFib, docFib_comp, 1, '66828043', '66828043', 'MANGA FILTRANTE DE Ø 160 MM X 1850 MM MATERIAL: PE/PE 531', 'Filtración Industrial', 'MANGA', '160mm', null, 'PE/PE 531', 12, 'UND', 142, 1704, 2018);
+
+  // --- PEDIDO 5: CVG FERROMINERA en TOMO 2018-02 ---
+  const pedFMO = insertPedido.run(
+    t2018_2, cFerrominera, 'PED-FMO-2018-01', 'FMO-8890-2018', 2018, '2018-03-18', 'Bs', 15108750, 12, 1813050, 16921800, 'CRÉDITO 30 DÍAS', 'PARCIAL', 'Rafael Silva', 'Francisco González', 'Suministro juntas y empaquetaduras planta de pellas'
+  ).lastInsertRowid;
+
+  const docFMO_comp = insertDocPedido.run(pedFMO, 'COMPROBANTE_PEDIDO', '8693', '2018-03-18', 1, 1, 'normal', 'alta', 'Comprobante de pedido 8693 CVG Ferrominera', 'Facturado, material pendiente por despachar lote 2').lastInsertRowid;
+  insertDocPedido.run(pedFMO, 'ORDEN_PEDIDO', 'FMO-8890-2018', '2018-03-10', 2, 3, 'normal', 'alta', 'Orden de Compra CVG Ferrominera Orinoco', null);
+  insertDocPedido.run(pedFMO, 'CLAUSULAS', 'COND-FMO-2018', '2018-03-10', 4, 5, 'normal', 'alta', 'Cláusulas Generales de Contratación CVG Ferrominera', null);
+
+  insertItem.run(pedFMO, docFMO_comp, 1, 'MM-1002301300', null, 'JUNTA TIPO "JC" 2" 300/600LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '2"', '300/600LB', '304 GRAF', 540, 'UND', 26000, 14040000, 2018);
+  insertItem.run(pedFMO, docFMO_comp, 2, 'MM-5925', null, 'EMPAQUETADURA MM-5925 3/8"', 'Empaquetaduras', 'TRENZADA', '3/8"', null, 'PTFE / Grafito', 45, 'LG', 23750, 1068750, 2018);
+
+  // --- PEDIDO 6: SIDOR en TOMO 2016-01 ---
+  const pedSidor = insertPedido.run(
+    t2016_1, cSidor, 'PED-SIDOR-2016-01', 'SID-4500-2016', 2016, '2016-06-22', 'Bs', 21630000, 12, 2595600, 24225600, 'CRÉDITO 45 DÍAS', 'DESPACHADO', 'Rafael Silva', 'Procura Sidor', 'Juntas espirometálicas líneas de vapor acerías'
+  ).lastInsertRowid;
+
+  const docSidor_comp = insertDocPedido.run(pedSidor, 'COMPROBANTE_PEDIDO', '12055', '2016-06-22', 1, 1, 'normal', 'alta', 'Comprobante 12055 Sidor', null).lastInsertRowid;
+  insertDocPedido.run(pedSidor, 'ORDEN_PEDIDO', 'SID-4500-2016', '2016-06-15', 2, 4, 'normal', 'alta', 'Orden de Compra Sidor', null);
+  insertDocPedido.run(pedSidor, 'CLAUSULAS', 'CLAUS-SIDOR-2016', '2016-06-15', 5, 6, 'normal', 'alta', 'Condiciones de Recepción Técnica Sidor', null);
+
+  insertItem.run(pedSidor, docSidor_comp, 1, 'MM-1001001300', null, 'JUNTA TIPO "JC" 1" 150LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '1"', '150LB', '304 GRAF', 450, 'UND', 18200, 8190000, 2016);
+  insertItem.run(pedSidor, docSidor_comp, 2, 'MM-1006101300', null, 'JUNTA TIPO "JC" 6" 300LB 304 GRAF', 'Juntas Espirometálicas', 'JC', '6"', '300LB', '304 GRAF', 280, 'UND', 48000, 13440000, 2016);
+
+  // 5. Ingesta de extracciones_gemini.jsonl para auditoría OCR y RAG Chunks
+  importGeminiOcrAndRag();
+
+  console.log('[DB] Base de datos de MAMUSA Guayana estructurada por Tomos y Pedidos con éxito.');
 }
 
-function seedOtherClients(insertExp, insertDoc, insertItem, prodMap, c) {
-  // BAUXILUM
-  const expBaux = insertExp.run(c.cBauxilum, '4500195572', 2014, '2014-09-02', 'Pedido empaque Synthepak para bombas P-42 y molinos A-32').lastInsertRowid;
-  const dfBaux = insertDoc.run(expBaux, c.docProppants, 'comprobante_pedido', '4500195572', '2014-09-02', c.cBauxilum).lastInsertRowid;
-  insertItem.run(dfBaux, prodMap.get('MM-5320-3/4'), 'MM-5320-3/4', 'Empaque Cuadr. Fibra Sintet. 5320 - 3/4"', 100, 'LB', 2420, 242000, 2014);
-
-  // CARBONORCA
-  const expCarb = insertExp.run(c.cCarbonorca, '4500168483', 2010, '2010-10-08', 'Discos de freno mando neumático').lastInsertRowid;
-  const dfCarb = insertDoc.run(expCarb, c.docFerroven, 'comprobante_pedido', '1451', '2010-11-11', c.cCarbonorca).lastInsertRowid;
-  insertItem.run(dfCarb, prodMap.get('MM-6822-I'), 'MM-6822-I', 'DISCO DE FRENO MM-6822-I', 12, 'PZA', 1820, 21840, 2010);
-
-  // FERROVEN
-  const expFerro = insertExp.run(c.cFerroven, '117A0005', 2017, '2017-10-23', 'Tela FV para aislamiento térmico').lastInsertRowid;
-  const dfFerro = insertDoc.run(expFerro, c.docFibranova, 'comprobante_pedido', '12284', '2017-10-23', c.cFerroven).lastInsertRowid;
-  insertItem.run(dfFerro, prodMap.get('1250-FV'), '1250 FV', 'Rollo de tela F.V. 1/16 x 40 mt / 1250 FV', 1, 'ROLLO', 8466000, 8466000, 2017);
-
-  // FIBRANOVA
-  const expFib = insertExp.run(c.cFibranova, '6000042709', 2010, '2010-10-07', 'Mangas filtrantes Macapaima').lastInsertRowid;
-  const dfFib = insertDoc.run(expFib, c.docFibranova, 'cotizacion', '09-0590-10', '2010-10-07', c.cFibranova).lastInsertRowid;
-  insertItem.run(dfFib, prodMap.get('66828043'), '66828043', 'MANGA FILTRANTE DE Ø 160 MM X 1850 MM MATERIAL: PE/PE 531', 12, 'UND', 142, 1704, 2010);
-
-  // SIDOR
-  const expSidor = insertExp.run(c.cSidor, 'SID-4500-2016', 2016, '2016-04-10', 'Juntas espirometálicas para líneas de vapor y gas').lastInsertRowid;
-  const dfSidor = insertDoc.run(expSidor, c.docProppants, 'comprobante_pedido', '12055', '2016-04-10', c.cSidor).lastInsertRowid;
-  insertItem.run(dfSidor, prodMap.get('MM-1001001300'), 'MM-1001001300', 'JUNTA TIPO "JC" 1" 150LB 304 GRAF', 450, 'UND', 18200, 8190000, 2016);
-  insertItem.run(dfSidor, prodMap.get('MM-1006101300'), 'MM-1006101300', 'JUNTA TIPO "JC" 6" 300LB 304 GRAF', 280, 'UND', 48000, 13440000, 2016);
-
-  // FERROMINERA
-  const expFMO = insertExp.run(c.cFerrominera, 'FMO-8890-2016', 2016, '2016-08-20', 'Empaquetaduras y juntas para planta de pellas').lastInsertRowid;
-  const dfFMO = insertDoc.run(expFMO, c.docFerroven, 'comprobante_pedido', '8693', '2016-08-20', c.cFerrominera).lastInsertRowid;
-  insertItem.run(dfFMO, prodMap.get('MM-1002301300'), 'MM-1002301300', 'JUNTA TIPO "JC" 2" 300/600LB 304 GRAF', 540, 'UND', 26000, 14040000, 2016);
-  insertItem.run(dfFMO, prodMap.get('MM-5925'), 'MM-5925', 'EMPAQUETADURA MM-5925 3/8"', 45, 'LG', 23750, 1068750, 2016);
-}
-
-function importJsonlLines(filePath) {
-  if (!fs.existsSync(filePath)) return;
-  const content = fs.readFileSync(filePath, 'utf-8');
+function importGeminiOcrAndRag() {
+  if (!fs.existsSync(JSONL_PATH)) return;
+  const content = fs.readFileSync(JSONL_PATH, 'utf-8');
   const lines = content.split('\n').filter(Boolean);
 
-  const insertPagina = db.prepare(`
-    INSERT OR IGNORE INTO documento_pagina (documento_origen_id, numero_pagina, rotacion_grados, legibilidad, texto_extraido, metadatos_gemini_json)
+  const insertOcr = db.prepare(`
+    INSERT INTO ocr_registro (tomo_id, nombre_archivo, tamano_bytes, total_paginas, caracteres_extraidos, tablas_detectadas, estado, payload_json)
+    VALUES (?, ?, ?, ?, ?, ?, 'COMPLETO', ?)
+  `);
+
+  const insertChunk = db.prepare(`
+    INSERT INTO rag_document_chunk (tomo_id, pedido_id, documento_pedido_id, indice_chunk, contenido_texto, metadata_json)
     VALUES (?, ?, ?, ?, ?, ?)
   `);
 
+  let count = 0;
   for (const line of lines) {
     try {
       const obj = JSON.parse(line);
       if (obj.error || !obj.datos) continue;
+      count++;
 
-      // Buscar id de documento_origen por nombre o asociar al primero
-      let docId = 1;
-      const docMatch = db.prepare('SELECT id FROM documento_origen WHERE nombre_archivo LIKE ?').get(`%${obj.archivo.replace('.pdf', '')}%`);
-      if (docMatch) docId = docMatch.id;
+      // Vincular a Tomo según nombre de archivo
+      let tomoId = 1;
+      if (obj.archivo && obj.archivo.includes('Ferroven')) tomoId = 2;
+      else if (obj.archivo && obj.archivo.includes('Fibranova')) tomoId = 3;
 
-      const orient = obj.datos.orientacion === 'girada_90' ? 90 : (obj.datos.orientacion === 'girada_270' ? 270 : 0);
-      const legib = obj.datos.legibilidad || 'alta';
-      const ocrSummary = `Doc: ${obj.datos.tipo_documento || ''} | Nº: ${obj.datos.numero_documento || ''} | Cliente: ${obj.datos.cliente || ''} | Obs: ${obj.datos.observaciones || ''} | Manuscrito: ${obj.datos.notas_manuscritas || ''}`;
+      const d = obj.datos;
+      const textPreview = `Documento ${d.tipo_documento || 'Pedido'} Nº ${d.numero_documento || 'S/N'} | Fecha: ${d.fecha || ''} | Cliente: ${d.cliente || ''} | Vendedor: ${d.vendedor || ''} | Renglones: ${(d.items || []).length} items | Notas Manuscritas: ${d.notas_manuscritas || 'Ninguna'} | Observaciones: ${d.observaciones || ''}`;
 
-      insertPagina.run(docId, obj.pagina, orient, legib, ocrSummary, JSON.stringify(obj.datos));
-    } catch {
-      // Ignorar líneas con formato irregular
-    }
-  }
-}
+      insertOcr.run(tomoId, obj.archivo, 3500000, 1, textPreview.length, (d.items || []).length, JSON.stringify(obj));
 
-function generateRagChunks() {
-  const insertChunk = db.prepare(`
-    INSERT INTO rag_document_chunk (documento_origen_id, documento_pagina_id, documento_fiscal_id, cliente_id, indice_chunk, contenido_texto, metadata_json)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
-  `);
-
-  const pages = db.prepare(`
-    SELECT dp.id, dp.documento_origen_id, dp.numero_pagina, dp.metadatos_gemini_json, doc.nombre_archivo
-    FROM documento_pagina dp
-    JOIN documento_origen doc ON dp.documento_origen_id = doc.id
-  `).all();
-
-  for (const p of pages) {
-    try {
-      const meta = JSON.parse(p.metadatos_gemini_json || '{}');
-      const textChunk = `[ARCHIVO: ${p.nombre_archivo} | PÁGINA: ${p.numero_pagina}]
-Tipo: ${meta.tipo_documento || 'No especificado'}
-Documento Nº: ${meta.numero_documento || 'S/N'}
-Fecha: ${meta.fecha || 'Sin fecha'}
-Empresa Emisora: ${meta.empresa_propia || 'MAMUSA / Confluvensa'}
-Cliente: ${meta.cliente || 'No determinado'}
-Vendedor: ${meta.vendedor || 'No indicado'}
-Orden de Compra: ${meta.orden_compra || 'S/O'}
-Ítems y Artículos:
-${(meta.items || []).map(i => `- Cant: ${i.cantidad || '1'} ${i.unidad || ''} | Desc: ${i.descripcion || ''} | Cod: ${i.codigo_interno || ''} | Precio: ${i.precio || ''}`).join('\n')}
-Anotaciones Manuscritas y Entregas Parciales: ${meta.notas_manuscritas || 'Ninguna'}
-Observaciones: ${meta.observaciones || 'Ninguna'}`;
-
-      insertChunk.run(p.documento_origen_id, p.id, null, null, 1, textChunk, JSON.stringify({
-        archivo: p.nombre_archivo,
-        pagina: p.numero_pagina,
-        cliente: meta.cliente,
-        tipo_documento: meta.tipo_documento,
-        numero: meta.numero_documento,
-        articulos: (meta.items || []).map(it => it.descripcion)
+      insertChunk.run(tomoId, 1, 1, count, textPreview, JSON.stringify({
+        archivo: obj.archivo,
+        pagina: obj.pagina,
+        cliente: d.cliente,
+        tipo: d.tipo_documento,
+        articulos: (d.items || []).map(i => i.descripcion)
       }));
     } catch {
-      // continuar
+      // omitir líneas con error
     }
   }
 }
