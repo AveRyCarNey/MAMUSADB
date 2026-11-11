@@ -129,3 +129,4 @@ export default function Navbar({ moduloActivo, setModuloActivo, onOpenRag }) {
     </header>
   );
 }
+

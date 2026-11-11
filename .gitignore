@@ -19,6 +19,7 @@ __pycache__/
 
 # Databases & local logs
 *.log
+DOCUMENTOS/uploads/
 
 # OS / Editor
 .DS_Store

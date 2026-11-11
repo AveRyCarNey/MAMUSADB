@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, FileText, CheckCircle2, AlertCircle, Clock, ChevronDown, ChevronUp, Eye, Download, Building2, Calendar, DollarSign, Layers } from 'lucide-react';
+import { ShoppingBag, FileText, CheckCircle2, AlertCircle, Clock, Eye, Download, Building2, Calendar, DollarSign, Layers, Printer } from 'lucide-react';
+import ComprobantePedidoView from './ComprobantePedidoView';
 
 export default function PedidosModulo() {
   const [pedidos, setPedidos] = useState([]);
@@ -8,6 +9,7 @@ export default function PedidosModulo() {
   const [cargandoDetalle, setCargandoDetalle] = useState(false);
   const [filtroEstado, setFiltroEstado] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  const [vistaModo, setVistaModo] = useState('comprobante'); // 'comprobante' | 'tabla' | 'pdf'
 
   useEffect(() => {
     cargarPedidos();
@@ -59,13 +61,15 @@ export default function PedidosModulo() {
     );
   });
 
+  const comprobantePrincipal = pedidoDetalle?.documentos?.find(d => d.tipo_documento === 'COMPROBANTE_PEDIDO') || pedidoDetalle?.documentos?.[0];
+
   return (
-    <div style={{ padding: '24px', maxWidth: '1400px', margin: '0 auto', display: 'flex', gap: '20px', height: 'calc(100vh - 120px)' }}>
+    <div style={{ padding: '24px', maxWidth: '1450px', margin: '0 auto', display: 'flex', gap: '20px', height: 'calc(100vh - 120px)' }}>
       
       {/* Left List of Pedidos */}
-      <div style={{ width: '420px', display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
+      <div style={{ width: '380px', display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', overflow: 'hidden' }}>
         
-        {/* Search & Status Filter */}
+        {/* Search & Filter */}
         <div style={{ padding: '14px', borderBottom: '1px solid #e5e7eb', background: '#fafafa' }}>
           <div style={{ fontWeight: '700', fontSize: '13px', color: '#111827', marginBottom: '8px' }}>
             Expedientes de Pedido ({pedidosFiltrados.length})
@@ -91,19 +95,18 @@ export default function PedidosModulo() {
           </select>
         </div>
 
-        {/* Scrollable list of orders */}
+        {/* Scrollable list */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
           {cargando ? (
-            <div style={{ padding: '20px', textAlign: 'center', color: '#9ca3af' }}>Cargando...</div>
+            <div style={{ padding: '20px', textAlign: 'center', color: '#9ca3af' }}>Cargando expedientes...</div>
           ) : pedidosFiltrados.length === 0 ? (
             <div style={{ padding: '20px', textAlign: 'center', color: '#9ca3af' }}>No se encontraron expedientes</div>
           ) : (
             pedidosFiltrados.map(p => {
               const isSelected = pedidoDetalle && pedidoDetalle.pedido.id === p.id;
               const isPend = p.estado_despacho === 'PENDIENTE_DESPACHAR';
-              const isParc = p.estado_despacho === 'PARCIAL';
-              const badgeBg = isPend ? '#fef3c7' : (isParc ? '#e0f2fe' : '#dcfce7');
-              const badgeColor = isPend ? '#b45309' : (isParc ? '#0369a1' : '#15803d');
+              const badgeBg = isPend ? '#fef3c7' : '#dcfce7';
+              const badgeColor = isPend ? '#b45309' : '#15803d';
 
               return (
                 <div
@@ -144,138 +147,121 @@ export default function PedidosModulo() {
 
       </div>
 
-      {/* Right Detail Panel: Comprobante, Orden, Cotización, Cláusulas, Ítems */}
+      {/* Right Detail Panel */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '8px', border: '1px solid #e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', overflowY: 'auto' }}>
         
         {cargandoDetalle ? (
-          <div style={{ padding: '60px', textAlign: 'center', color: '#9ca3af' }}>Cargando detalles del expediente...</div>
+          <div style={{ padding: '60px', textAlign: 'center', color: '#9ca3af' }}>Cargando expediente...</div>
         ) : !pedidoDetalle ? (
-          <div style={{ padding: '60px', textAlign: 'center', color: '#9ca3af' }}>Seleccione un expediente de pedido para ver sus documentos e ítems</div>
+          <div style={{ padding: '60px', textAlign: 'center', color: '#9ca3af' }}>Seleccione un expediente de pedido</div>
         ) : (
-          <div style={{ padding: '24px' }}>
+          <div style={{ padding: '20px 24px' }}>
             
-            {/* Header of the Selected Order */}
-            <div style={{ borderBottom: '1px solid #e5e7eb', paddingBottom: '16px', marginBottom: '20px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                  <div style={{ fontSize: '11px', fontWeight: '800', color: '#2563eb', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                    TOMO: {pedidoDetalle.pedido.tomo_titulo} — {pedidoDetalle.pedido.tomo_ano} ({pedidoDetalle.pedido.estante}, {pedidoDetalle.pedido.nivel})
-                  </div>
-                  <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#111827', marginTop: '4px' }}>
-                    {pedidoDetalle.pedido.cliente_nombre}
-                  </h2>
-                  <div style={{ fontSize: '12px', color: '#4b5563', marginTop: '2px' }}>
-                    RIF: {pedidoDetalle.pedido.cliente_rif} | Código SAP: {pedidoDetalle.pedido.codigo_cliente} | Orden de Compra: <strong>{pedidoDetalle.pedido.orden_compra_cliente}</strong>
-                  </div>
-                </div>
+            {/* View Mode Bar */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e5e7eb', paddingBottom: '14px', marginBottom: '16px' }}>
+              <div>
+                <span style={{ fontSize: '11px', fontWeight: '800', color: '#2563eb' }}>
+                  TOMO: {pedidoDetalle.pedido.tomo_titulo} ({pedidoDetalle.pedido.tomo_ano})
+                </span>
+                <h2 style={{ fontSize: '17px', fontWeight: '800', color: '#111827', marginTop: '2px' }}>
+                  {pedidoDetalle.pedido.cliente_nombre}
+                </h2>
+              </div>
 
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: '#6b7280' }}>Monto Total del Pedido</div>
-                  <div style={{ fontSize: '20px', fontWeight: '900', color: '#111827' }}>
-                    {Number(pedidoDetalle.pedido.monto_total || 0).toLocaleString('es-VE')} {pedidoDetalle.pedido.moneda}
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#059669', fontWeight: '600' }}>
-                    IVA ({pedidoDetalle.pedido.alicuota_iva}%): {Number(pedidoDetalle.pedido.monto_iva || 0).toLocaleString('es-VE')} Bs
-                  </div>
-                </div>
+              {/* Mode Switcher */}
+              <div style={{ display: 'flex', gap: '4px', background: '#f1f5f9', padding: '3px', borderRadius: '6px' }}>
+                <button
+                  onClick={() => setVistaModo('comprobante')}
+                  style={{
+                    padding: '6px 12px',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    background: vistaModo === 'comprobante' ? '#ffffff' : 'transparent',
+                    color: vistaModo === 'comprobante' ? '#107c41' : '#64748b',
+                    boxShadow: vistaModo === 'comprobante' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                  }}
+                >
+                  Formato Comprobante Físico
+                </button>
+                <button
+                  onClick={() => setVistaModo('tabla')}
+                  style={{
+                    padding: '6px 12px',
+                    fontSize: '11px',
+                    fontWeight: '700',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    background: vistaModo === 'tabla' ? '#ffffff' : 'transparent',
+                    color: vistaModo === 'tabla' ? '#107c41' : '#64748b',
+                    boxShadow: vistaModo === 'tabla' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
+                  }}
+                >
+                  Tabla Detallada
+                </button>
               </div>
             </div>
 
-            {/* Sub-documents of this Order (Comprobante, Orden de pedido, Cotización, Cláusulas) */}
-            <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '13px', fontWeight: '700', color: '#374151', textTransform: 'uppercase', marginBottom: '10px' }}>
-                Documentos que Integran el Expediente ({pedidoDetalle.documentos.length})
-              </h3>
+            {/* Sub-documents Tab pills */}
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', overflowX: 'auto', paddingBottom: '4px' }}>
+              {pedidoDetalle.documentos.map(doc => {
+                let badge = '#e2e8f0';
+                let label = doc.tipo_documento;
+                if (doc.tipo_documento === 'COMPROBANTE_PEDIDO') { badge = '#dcfce7'; label = `Comprobante Nº ${doc.numero_documento}`; }
+                if (doc.tipo_documento === 'ORDEN_PEDIDO') { badge = '#dbeafe'; label = `Orden de Compra ${doc.numero_documento}`; }
+                if (doc.tipo_documento === 'COTIZACION') { badge = '#fef3c7'; label = `Cotización ${doc.numero_documento}`; }
+                if (doc.tipo_documento === 'CLAUSULAS') { badge = '#f3e8ff'; label = `Cláusulas y Condiciones`; }
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
-                {pedidoDetalle.documentos.map(doc => {
-                  let badge = '#e2e8f0';
-                  let title = doc.tipo_documento;
-                  if (doc.tipo_documento === 'COMPROBANTE_PEDIDO') { badge = '#dcfce7'; title = '1. Comprobante de Pedido'; }
-                  if (doc.tipo_documento === 'ORDEN_PEDIDO') { badge = '#dbeafe'; title = '2. Orden de Compra (Cliente)'; }
-                  if (doc.tipo_documento === 'COTIZACION') { badge = '#fef3c7'; title = '3. Cotización / Oferta'; }
-                  if (doc.tipo_documento === 'CLAUSULAS') { badge = '#f3e8ff'; title = '4. Cláusulas y Condiciones'; }
-
-                  return (
-                    <div key={doc.id} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '12px' }}>
-                      <div style={{ fontSize: '10px', fontWeight: '800', background: badge, color: '#1e293b', padding: '2px 6px', borderRadius: '4px', display: 'inline-block', marginBottom: '6px' }}>
-                        {title}
-                      </div>
-                      <div style={{ fontSize: '12px', fontWeight: '700', color: '#111827' }}>
-                        Nº {doc.numero_documento || 'S/N'}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
-                        Fecha: {doc.fecha_emision || 'N/A'} | Pág. {doc.pagina_inicio} a {doc.pagina_fin}
-                      </div>
-                      {doc.notas_manuscritas && (
-                        <div style={{ fontSize: '10px', color: '#b45309', background: '#fffbeb', padding: '4px 6px', borderRadius: '4px', marginTop: '6px', fontStyle: 'italic' }}>
-                          ✍ Manuscrito: {doc.notas_manuscritas}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                return (
+                  <div key={doc.id} style={{ fontSize: '11px', fontWeight: '700', background: badge, color: '#1e293b', padding: '4px 10px', borderRadius: '14px', whiteSpace: 'nowrap' }}>
+                    📄 {label}
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Table of Items */}
-            <div>
-              <h3 style={{ fontSize: '13px', fontWeight: '700', color: '#374151', textTransform: 'uppercase', marginBottom: '10px' }}>
-                Renglones de Materiales y Juntas ({pedidoDetalle.items.length})
-              </h3>
+            {/* Mode 1: Printed Form View (Mirroring the physical photo) */}
+            {vistaModo === 'comprobante' && (
+              <div>
+                <ComprobantePedidoView
+                  comprobante={comprobantePrincipal}
+                  items={pedidoDetalle.items}
+                />
+              </div>
+            )}
 
-              <div style={{ border: '1px solid #e5e7eb', borderRadius: '6px', overflow: 'hidden' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            {/* Mode 2: Table View */}
+            {vistaModo === 'tabla' && (
+              <div>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', border: '1px solid #e5e7eb' }}>
                   <thead>
-                    <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1' }}>
+                    <tr style={{ background: '#f8fafc', borderBottom: '1px solid #cbd5e1' }}>
                       <th style={{ padding: '8px 10px', textAlign: 'center', width: '40px' }}>#</th>
-                      <th style={{ padding: '8px 10px', textAlign: 'left', width: '140px' }}>CÓDIGO MAMUSA</th>
-                      <th style={{ padding: '8px 10px', textAlign: 'left' }}>DESCRIPCIÓN TÉCNICA</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'left', width: '130px' }}>CÓDIGO MAMUSA</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'left' }}>DESCRIPCIÓN</th>
                       <th style={{ padding: '8px 10px', textAlign: 'right', width: '90px' }}>CANTIDAD</th>
                       <th style={{ padding: '8px 10px', textAlign: 'center', width: '70px' }}>UNIDAD</th>
-                      <th style={{ padding: '8px 10px', textAlign: 'right', width: '110px' }}>P. UNITARIO</th>
-                      <th style={{ padding: '8px 10px', textAlign: 'right', width: '120px' }}>TOTAL</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'right', width: '100px' }}>PRECIO</th>
+                      <th style={{ padding: '8px 10px', textAlign: 'right', width: '110px' }}>TOTAL</th>
                     </tr>
                   </thead>
                   <tbody>
                     {pedidoDetalle.items.map((it, idx) => (
                       <tr key={it.id} style={{ borderBottom: '1px solid #f1f5f9', background: idx % 2 === 0 ? '#fff' : '#fafafa' }}>
                         <td style={{ padding: '8px 10px', textAlign: 'center', color: '#64748b' }}>{it.numero_linea || idx + 1}</td>
-                        <td style={{ padding: '8px 10px', fontWeight: '700', fontFamily: 'monospace', color: '#1e3a8a' }}>
-                          {it.codigo_mamusa || 'S/C'}
-                        </td>
-                        <td style={{ padding: '8px 10px', color: '#1f2937' }}>
-                          {it.descripcion}
-                          {it.material && <span style={{ fontSize: '10px', color: '#64748b', marginLeft: '6px' }}>({it.material})</span>}
-                        </td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: '800', color: '#111827' }}>
-                          {Number(it.cantidad).toLocaleString('es-VE')}
-                        </td>
+                        <td style={{ padding: '8px 10px', fontWeight: '700', fontFamily: 'monospace', color: '#1e3a8a' }}>{it.codigo_mamusa || 'S/C'}</td>
+                        <td style={{ padding: '8px 10px' }}>{it.descripcion}</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: '800' }}>{Number(it.cantidad).toLocaleString('es-VE')}</td>
                         <td style={{ padding: '8px 10px', textAlign: 'center', color: '#4b5563' }}>{it.unidad}</td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', color: '#4b5563' }}>
-                          {it.precio_unitario ? `${Number(it.precio_unitario).toLocaleString('es-VE')} Bs` : '—'}
-                        </td>
-                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: '700', color: '#111827' }}>
-                          {it.total_linea ? `${Number(it.total_linea).toLocaleString('es-VE')} Bs` : '—'}
-                        </td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', color: '#4b5563' }}>{Number(it.precio_unitario || 0).toLocaleString('es-VE')} Bs</td>
+                        <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: '700' }}>{Number(it.total_linea || 0).toLocaleString('es-VE')} Bs</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
-            </div>
-
-            {/* Entregas Parciales if any */}
-            {pedidoDetalle.entregas_parciales && pedidoDetalle.entregas_parciales.length > 0 && (
-              <div style={{ marginTop: '20px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', padding: '14px' }}>
-                <div style={{ fontWeight: '700', fontSize: '12px', color: '#92400e', marginBottom: '6px' }}>
-                  Entregas Parciales Registradas a Mano:
-                </div>
-                {pedidoDetalle.entregas_parciales.map(ep => (
-                  <div key={ep.id} style={{ fontSize: '11px', color: '#78350f', lineHeight: '1.5' }}>
-                    • Cantidad entregada: <strong>{ep.cantidad_entregada}</strong> con Factura <strong>{ep.numero_factura}</strong> el {ep.fecha_entrega} — {ep.notas_manuscritas} ({ep.receptor_firma})
-                  </div>
-                ))}
               </div>
             )}
 
