@@ -352,8 +352,9 @@ app.post('/api/rag/buscar', (req, res) => {
 });
 
 // Iniciar servidor
-app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api') || req.path.startsWith('/archivos')) {
+// SPA fallback
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api') || req.path.startsWith('/archivos')) {
     return next();
   }
   const indexPath = path.join(__dirname, '..', 'frontend', 'dist', 'index.html');
