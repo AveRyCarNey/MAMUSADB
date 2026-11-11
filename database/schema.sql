@@ -222,3 +222,4 @@ GROUP BY
     ci.ano_historico, codigo_articulo, descripcion_articulo, ci.unidad
 ORDER BY 
     ci.ano_historico DESC, cantidad_historica_anual DESC;
+

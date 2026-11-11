@@ -113,3 +113,4 @@ export default function ExcelHeader({ onOpenRag, onOpenDocs, clienteActual, tota
     </div>
   );
 }
+

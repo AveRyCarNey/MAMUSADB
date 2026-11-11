@@ -73,3 +73,4 @@ Abre en tu navegador: **http://localhost:3000**
 3. **Asistente RAG Semántico:**
    - Búsqueda en lenguaje natural sobre el contenido extraído de los documentos (comprobantes, números de orden de compra, observaciones y notas manuscritas de entregas parciales).
    - Respuestas contextualizadas con citas directas al archivo y número de página.
+

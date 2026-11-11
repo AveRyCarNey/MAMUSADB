@@ -86,3 +86,4 @@ export default function ExcelTabBar({ clientes, clienteActivo, onSelectCliente }
     </div>
   );
 }
+
