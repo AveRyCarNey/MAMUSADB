@@ -1,0 +1,48 @@
+{
+  "chunks": 36,
+  "fts_def": "CREATE VIRTUAL TABLE rag_document_chunk_fts USING fts5(\n      contenido_texto, metadata_json,\n      content='rag_document_chunk',\n      content_rowid='id',\n      tokenize='unicode61 remove_diacritics 2'\n    )",
+  "terminos": {
+    "5925": [],
+    "espirom": [],
+    "espirado": [],
+    "forzado": [],
+    "volumen": [],
+    "capacidad": [],
+    "ferro": [],
+    "guayan": [],
+    "mm": [],
+    "esf": [],
+    "fenotipo": []
+  },
+  "comparaciones": {
+    "like_espiromet": 9,
+    "like_spiromet": 9,
+    "like_Volumen": 0,
+    "like_volumen_lower": 0,
+    "like_5925": 1,
+    "null_content": 0,
+    "empty_content": 0
+  },
+  "fila_24_25": [
+    {
+      "id": 24,
+      "indice_chunk": 23,
+      "tomo_id": 17,
+      "trozo": "Archivo: CamScanner 9-11-26 10.12.pdf | Página: 2\nTipo de documento: orden_compra\nNúmero: 4500154683\nFecha: 2010-09-09 | Año: 2010\nEmpresa emisora: CONFLUVENSA S.A.\nCliente: FIBRANOVA C.A.\nVendedor: FILVENSA S.A | Comprador: FIBRANOVA C.A.\n"
+    },
+    {
+      "id": 25,
+      "indice_chunk": 24,
+      "tomo_id": 17,
+      "trozo": "Archivo: CamScanner 9-11-26 10.12.pdf | Página: 4\nTipo de documento: otro\nNúmero: 6-10-2010\nFecha: 2010-10-06 | Año: 2010\nEmpresa emisora: CONFLUVENSA S.A.\nCliente: MASISA\nVendedor: ERNESTO DOMADIN | Comprador: RAMON MARTINEZ\nOrden de compr"
+    }
+  ],
+  "donde_5925": [
+    {
+      "id": 34,
+      "en_contenido": 1,
+      "en_metadata": 0,
+      "trozo": "IANTO MM-122-D 3\" x 1/16\" x 31 MT (precio 2.100.000, total 4.200.000)\n- 6 LG MM-5925 EMPAQUETADURA MM-5925 3/8\" (precio 23.750.000, total 142.500.000,-)\n- 2 LG "
+    }
+  ]
+}

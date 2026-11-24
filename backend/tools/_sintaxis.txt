@@ -1,0 +1,56 @@
+=== 1. formas de MATCH sobre la base real (copia) ===
+  n= 0  MATCH ferrominera   
+  n= 0  MATCH "ferrominera"   
+  n= 0  MATCH ferrominera*   
+  n= 0  MATCH "ferrominera"*   
+  n= 0  MATCH contenido_texto : ferrominera*   
+  n= 0  MATCH contenido_texto : "ferrominera"*   
+  n= 0  MATCH metadata_json : ferrominera*   
+  n= 0  MATCH contenido_texto : ferrominera* OR metadata_json : ferrominera*   
+  n= 0  MATCH ferrominera OR ferrominera*   
+  n= 1  MATCH "mm 5925"   34
+  n= 1  MATCH 5925   34
+  n= 1  MATCH 5925*   34
+  n= 1  MATCH "5925"*   34
+  n= 8  MATCH "mm"*   5,34,11,12,10,4,3,2
+  n= 8  MATCH mm*   5,34,11,12,10,4,3,2
+  n= 1  MATCH mm AND 5925   34
+  n= 1  MATCH "mm"* AND "5925"*   34
+  n= 0  MATCH espirometria   
+  n= 0  MATCH espirometria*   
+  n= 8  MATCH espirometalica   1,11,12,10,4,3,2,9
+  n= 8  MATCH espirometalica*   11,3,1,12,10,4,2,9
+  n= 8  MATCH "espirometalica"*   11,3,1,12,10,4,2,9
+  n= 8  MATCH "10"*   5,32,11,12,25,10,4,3
+  n= 8  MATCH 10*   5,32,11,12,25,10,4,3
+  n= 0  MATCH "10_080"   
+  n= 0  MATCH "10" "080"   
+  n= 0  MATCH "carbon_orca"   
+  n= 0  MATCH carbon AND orca   
+
+=== 2. vocabulario real (fts5vocab) para términos de interés ===
+  LIKE ferrominera% -> SIN TERMINOS
+  LIKE %ferrominera% -> SIN TERMINOS
+  LIKE 5925% -> 5925(doc=1,cnt=4)
+  LIKE %5925% -> 5925(doc=1,cnt=4)
+  LIKE mm -> mm(doc=16,cnt=74)
+  LIKE mm* -> SIN TERMINOS
+  LIKE espirometr% -> SIN TERMINOS
+  LIKE %espiromet% -> espirometalica(doc=9,cnt=19) espirometalicas(doc=2,cnt=2)
+  LIKE carbon% -> carbones(doc=2,cnt=2) carbones(doc=2,cnt=2) carbonorca(doc=1,cnt=1) carbonorca(doc=1,cnt=1)
+  LIKE 10% -> 10(doc=23,cnt=36) 10(doc=12,cnt=15) 1022801300(doc=9,cnt=9) 1004001300(doc=8,cnt=8) 10080(doc=8,cnt=8) 100(doc=5,cnt=7) 10114219(doc=2,cnt=2) 1000(doc=1,cnt=1) 1000301300(doc=1,cnt=1) 1001001300(doc=1,cnt=1) 1001101300(doc=1,cnt=2) 1002301300(doc=1,cnt=1)
+  LIKE %_out% -> SIN TERMINOS
+  LIKE %10_080% -> SIN TERMINOS
+
+=== 3. por qué JS encuentra 5925 y FTS no ===
+  chunk 34: substring='5925' SI | tokens que contienen 5925=["5925"] | que empiezan por 5925=["5925"]
+      contexto: ...- 6 lg mm-5925 empaquetadura mm-5925 3/8" (precio 23.750.000, total 142.500....
+      contexto: ...- 2 lg mm-5925 empaque tadura mm-5925 3/8" (precio 23.750.000, total 47.500.0...
+
+=== 4. forma robusta candidata: prefijo por columna ===
+  n= 0  MATCH contenido_texto : "ferrominera"* OR metadata_json : "ferrominera"*   
+  n= 0  MATCH contenido_texto : (ferrominera*) OR metadata_json : (ferrominera*)   
+  n= 8  MATCH contenido_texto : "espirometalica"* OR metadata_json : "espirometalica"*   11,3,1,12,10,4,2,9
+  n= 8  MATCH contenido_texto : ("mm" OR "mm"*) OR metadata_json : ("mm" OR "mm"*)   5,34,11,12,10,4,3,2
+
+(copia eliminada, base real intacta)

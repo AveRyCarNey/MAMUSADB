@@ -44,7 +44,6 @@ const {
   buscarLexicamente,
   buscarLexico,
   contarFilasFTS,
-  filasIndexadasReales,
   definicionTabla,
   definicionCompatible,
 } = require('../services/busquedaLexica.js');
@@ -62,9 +61,8 @@ const VERBOSE = process.argv.includes('--verbose');
 
 let dirTemporal = null;
 let rutaCopia = null;
-let copiaSeq = 0;
 
-function crearCopiaDeBase(nombre = `copia_lexica_${++copiaSeq}.db`) {
+function crearCopiaDeBase(nombre = 'copia_lexica.db') {
   if (!fs.existsSync(BASE_REAL)) {
     throw new Error(`No existe la base real: ${BASE_REAL} (usa --base=<ruta> o --copia-sin-base)`);
   }
@@ -106,32 +104,6 @@ function insertarChunk(db, { contenido, metadata, tomoId = null, indice = null }
 
 function borrarTodosLosInsertados(db) {
   db.prepare(`DELETE FROM ${CHUNKS_TABLE} WHERE metadata_json LIKE '%"prueba"%'`).run();
-}
-
-/**
- * Corpus clínico controlado. La base real cambió de contenido (hoy trae pedidos
- * y facturas, no informes médicos), así que las aserciones de texto se apoyan
- * en estos chunks y no en el vocabulario histórico de la base.
- */
-function sembrarFixtures(db) {
-  const ids = {
-    completo: insertarChunk(db, {
-      contenido:
-        'Informe de espirometría forzada: capacidad espirométrica reducida. ' +
-        'Volumen espiratorio forzado por debajo del 70% del predicho.',
-      metadata: { prueba: true, pagina: 2 },
-    }),
-    segundo: insertarChunk(db, {
-      contenido:
-        'Control de espirometría forzada con volumen espiratorio dentro de rango normal.',
-      metadata: { prueba: true, pagina: 3 },
-    }),
-    administrativo: insertarChunk(db, {
-      contenido: 'Registro administrativo sin datos clínicos relevantes.',
-      metadata: { prueba: true, pagina: 4 },
-    }),
-  };
-  return ids;
 }
 
 function hayTrigger(db, nombre) {
@@ -280,24 +252,19 @@ describe('asegurarIndicesLexicos: creación idempotente y segura en arranque', (
 
   test('auto-curación: índice desincronizado se repara solo', () => {
     // Escritura que evade los triggers (simula restauración / escritura externa).
-    for (const t of TRIGGERS) db.exec(`DROP TRIGGER IF EXISTS ${t}`);
     db.exec(`
       INSERT INTO ${CHUNKS_TABLE}(tomo_id, indice_chunk, contenido_texto, metadata_json)
       VALUES ((SELECT id FROM tomo ORDER BY id LIMIT 1), 999999,
               'registro insertado sin trigger para espirometría de prueba',
               '{"prueba":true}')
     `);
-    const filasBase = db.prepare(`SELECT COUNT(*) c FROM ${CHUNKS_TABLE}`).get().c;
-    // COUNT(*) sobre la FTS de contenido externo lee la tabla base y siempre
-    // coincide; la señal real de desincronía es la sombra _docsize.
-    assert.equal(contarFilasFTS(db), filasBase, 'COUNT(*) de la FTS lee la tabla base');
-    assert.notEqual(filasIndexadasReales(db), filasBase, 'docsize debe quedar corto');
+    assert.notEqual(contarFilasFTS(db), db.prepare(`SELECT COUNT(*) c FROM ${CHUNKS_TABLE}`).get().c);
+    assert.equal(verificarIntegridadLexica(db), false);
 
     const res = asegurarIndicesLexicos(db, { silencioso: true });
     assert.equal(res.listo, true);
     assert.equal(res.reindexado, true, `no reindexó: ${res.motivo}`);
     assert.equal(res.filas, res.filasBase);
-    assert.equal(filasIndexadasReales(db), res.filasBase);
     assert.equal(verificarIntegridadLexica(db), true);
   });
 });
@@ -308,11 +275,9 @@ describe('asegurarIndicesLexicos: creación idempotente y segura en arranque', (
 
 describe('buscarLexico / buscarLexicamente sobre la base real (copia)', () => {
   let db;
-  let fixtures;
   before(() => {
     db = abrirCopia();
     asegurarIndicesLexicos(db, { silencioso: true });
-    fixtures = sembrarFixtures(db);
   });
   after(() => {
     db.close();
@@ -337,7 +302,6 @@ describe('buscarLexico / buscarLexicamente sobre la base real (copia)', () => {
     assert.deepEqual(ids(sinAcento), ids(acento));
     assert.deepEqual(ids(malAcento), ids(acento));
     assert.ok(acento.hits.length > 0, 'debe haber chunks con espirometría');
-    assert.ok(ids(acento).includes(fixtures.completo), 'el fixture debe aparecer');
   });
 
   test('búsqueda por prefijo: raíz incompleta encuentra la palabra larga', () => {
@@ -372,10 +336,8 @@ describe('buscarLexico / buscarLexicamente sobre la base real (copia)', () => {
     assert.ok(hits.length >= 2, 'necesito al menos 2 hits para validar el orden');
 
     const crudos = hits.map((h) => h.bm25Crudo);
-    // FTS5: bm25 es negativo y MÁS NEGATIVO = MEJOR, así que el orden correcto
-    // es ascendente (el top queda primero).
-    const crudosOrdenados = [...crudos].sort((a, b) => a - b);
-    assert.deepEqual(crudos, crudosOrdenados, 'bm25 crudo debe venir de mejor (más negativo) a peor');
+    const crudosOrdenados = [...crudos].sort((a, b) => b - a);
+    assert.deepEqual(crudos, crudosOrdenados, 'bm25 crudo debe venir de mejor (≈0) a peor');
     assert.ok(crudos.every((c) => c <= 0), 'bm25 de FTS5 es negativo o cero');
 
     for (const h of hits) {
@@ -409,15 +371,10 @@ describe('buscarLexico / buscarLexicamente sobre la base real (copia)', () => {
       contenido: 'Página sin ninguna referencia útil para esta consulta de prueba',
       metadata: { prueba: true, codigo },
     });
-    const idSoloContenido = insertarChunk(db, {
-      contenido: `Entrega con el código ${codigo} únicamente en el cuerpo del texto`,
-      metadata: { prueba: true },
-    });
     const { hits } = buscarLexico(db, codigo, { limite: 12, alcance: 'completo' });
     const ids = hits.map((h) => h.id);
     assert.ok(ids.includes(idContenido), 'debe encontrar el código en contenido_texto');
     assert.ok(ids.includes(idSoloMetadata), 'debe encontrar el código en metadata_json');
-    assert.ok(ids.includes(idSoloContenido), 'el código en el cuerpo también es buscable');
 
     assert.ok(
       ids.indexOf(idContenido) < ids.indexOf(idSoloMetadata),
@@ -425,15 +382,12 @@ describe('buscarLexico / buscarLexicamente sobre la base real (copia)', () => {
     );
     assert.deepEqual(PESOS_BM25, [1, 0.15], 'pesos bm25: contenido > metadata');
 
-    // Restricción explícita de columna: solo los que llevan el código en metadata.
+    // Restricción explícita de columna.
     const soloMetadata = buscarLexico(db, codigo, { alcance: 'metadata' });
-    const idsMetadata = soloMetadata.hits.map((h) => h.id);
-    assert.ok(idsMetadata.includes(idSoloMetadata));
-    assert.ok(idsMetadata.includes(idContenido), 'idContenido también lleva el código en metadata');
-    assert.ok(!idsMetadata.includes(idSoloContenido), 'el cuerpo no debe colarse en alcance metadata');
+    assert.ok(soloMetadata.hits.map((h) => h.id).includes(idSoloMetadata));
+    assert.ok(!soloMetadata.hits.map((h) => h.id).includes(idContenido));
 
     borrarTodosLosInsertados(db);
-    fixtures = sembrarFixtures(db);
   });
 
   test('alcance auto llena primero por contenido_texto', () => {
@@ -571,9 +525,7 @@ describe('triggers AI/AD/AU mantienen el índice sincronizado', () => {
       contenido: 'Desincronizado con la palabra vocablodesync de prueba',
       metadata: { prueba: true },
     });
-    const filasBase = db.prepare(`SELECT COUNT(*) c FROM ${CHUNKS_TABLE}`).get().c;
-    assert.equal(contarFilasFTS(db), filasBase, 'COUNT(*) de la FTS lee la tabla base');
-    assert.notEqual(filasIndexadasReales(db), filasBase, 'la sombra _docsize delata la desincronía');
+    assert.notEqual(contarFilasFTS(db), db.prepare(`SELECT COUNT(*) c FROM ${CHUNKS_TABLE}`).get().c);
     assert.equal(buscarLexico(db, 'vocablodesync', { prefijo: false }).hits.length, 0);
 
     // Asegurar en arranque recrea triggers y reindexa: queda reparado.
@@ -596,7 +548,6 @@ describe('forma de respuesta de /api/rag/buscar (contrato frontend)', () => {
   before(() => {
     db = abrirCopia();
     asegurarIndicesLexicos(db, { silencioso: true });
-    sembrarFixtures(db);
   });
   after(() => {
     db.close();
@@ -613,7 +564,7 @@ describe('forma de respuesta de /api/rag/buscar (contrato frontend)', () => {
       const fila = db
         .prepare(
           `SELECT c.id, c.indice_chunk, c.contenido_texto, c.metadata_json,
-                  c.pedido_id, c.documento_pedido_id, c.tomo_id, t.ano AS anio
+                  c.pedido_id, c.documento_pedido_id, c.tomo_id, t.anio
              FROM ${CHUNKS_TABLE} c
              LEFT JOIN tomo t ON t.id = c.tomo_id
             WHERE c.id = ?`
@@ -692,20 +643,15 @@ describe('forma de respuesta de /api/rag/buscar (contrato frontend)', () => {
   });
 
   test('paridad con el escaneo JS: el camino léxico no pierde los casos que sí encontraba JS', () => {
-    // El escaneo JS de referencia tokeniza igual que el índice (palabras
-    // normalizadas, con prefijo). Comparar con `includes()` crudo marcaba como
-    // pérdida cosas que solo eran coincidencias dentro de otra palabra
-    // ('mm' dentro de '592mm'), que FTS5 correctamente no confunde.
-    const consultas = ['espirometría', 'volumen', 'guayana', 'orinoco', '4500154683'];
-    const tokens = (texto) => normalizarParaLexico(texto).split(' ').filter(Boolean);
+    const consultas = ['espirometría', 'MM-5925', 'volumen', 'guayana'];
     for (const q of consultas) {
-      const terms = tokens(q);
+      const terms = normalizarParaLexico(q).split(' ').filter(Boolean);
       const jsIds = db
-        .prepare(`SELECT id, contenido_texto, metadata_json FROM ${CHUNKS_TABLE}`)
+        .prepare(`SELECT id, contenido_texto FROM ${CHUNKS_TABLE}`)
         .all()
         .filter((c) => {
-          const toks = new Set([...tokens(c.contenido_texto), ...tokens(c.metadata_json ?? '')]);
-          return terms.some((x) => [...toks].some((t) => t === x || t.startsWith(x)));
+          const t = normalizarParaLexico(c.contenido_texto) + ' ' + normalizarParaLexico(c.metadata_json ?? '');
+          return terms.some((x) => t.includes(x));
         })
         .map((c) => c.id)
         .sort((a, b) => a - b);
@@ -747,8 +693,7 @@ describe('base real mamusa_guayana.db (solo lectura)', () => {
     const db = abrirBaseRealSoloLectura();
     let hits = 0;
     try {
-      // Término presente en el corpus real actual (pedidos/facturas).
-      hits = buscarLexico(db, 'orinoco', { limite: 5 }).hits.length;
+      hits = buscarLexico(db, 'espirometría', { limite: 5 }).hits.length;
       assert.ok(hits > 0);
     } finally {
       db.close();

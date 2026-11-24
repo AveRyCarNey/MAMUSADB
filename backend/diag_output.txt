@@ -1,0 +1,131 @@
+base real   : C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\mamusa_guayana.db
+copia tmp   : C:\Users\Usuario\AppData\Local\Temp\mamusa-diag-bN9z1P\copia.sqlite
+sha256 antes: 56f350b70694382f7e300dedf529d5ead4da27119b81a0a64f6efb1e61e3a2d7
+
+=== 0. Estado estructural de la base ===
+table    | rag_document_chunk             | CREATE TABLE rag_document_chunk ( id INTEGER PRIMARY KEY AUTOINCREMENT, tomo_id INTEGER NOT NULL REFERENCES tomo(id) ON DELETE CASCADE, pedido_id INTEGER REFERENCES pedido(id) ON DELETE CASCADE, documento_pedido_id INTEG
+table    | rag_document_chunk_fts         | CREATE VIRTUAL TABLE rag_document_chunk_fts USING fts5( contenido_texto, metadata_json, content='rag_document_chunk', content_rowid='id', tokenize='unicode61 remove_diacritics 2' )
+table    | rag_document_chunk_fts_config  | CREATE TABLE 'rag_document_chunk_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID
+table    | rag_document_chunk_fts_data    | CREATE TABLE 'rag_document_chunk_fts_data'(id INTEGER PRIMARY KEY, block BLOB)
+table    | rag_document_chunk_fts_docsize | CREATE TABLE 'rag_document_chunk_fts_docsize'(id INTEGER PRIMARY KEY, sz BLOB)
+table    | rag_document_chunk_fts_idx     | CREATE TABLE 'rag_document_chunk_fts_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID
+trigger  | rag_chunk_lex_ad               | CREATE TRIGGER rag_chunk_lex_ad AFTER DELETE ON rag_document_chunk BEGIN INSERT INTO rag_document_chunk_fts(rag_document_chunk_fts, rowid, contenido_texto, metadata_json) VALUES ('delete', old.id, IFNULL(old.contenido_te
+trigger  | rag_chunk_lex_ai               | CREATE TRIGGER rag_chunk_lex_ai AFTER INSERT ON rag_document_chunk BEGIN INSERT INTO rag_document_chunk_fts(rowid, contenido_texto, metadata_json) VALUES (new.id, IFNULL(new.contenido_texto, ''), IFNULL(new.metadata_json
+trigger  | rag_chunk_lex_au               | CREATE TRIGGER rag_chunk_lex_au AFTER UPDATE OF contenido_texto, metadata_json ON rag_document_chunk BEGIN INSERT INTO rag_document_chunk_fts(rag_document_chunk_fts, rowid, contenido_texto, metadata_json) VALUES ('delete
+filas en rag_document_chunk: 36
+COUNT(*) sobre rag_document_chunk_fts: 36
+definicion compatible: true
+integrity-check       : true
+
+=== 1. Vocabulario real del índice (fts5vocab sobre la FTS real) ===
+términos distintos en el índice: 685
+
+vocab "espiro*" => 2 términos
+  espirometalica           doc=9 cnt=19
+  espirometalicas          doc=2 cnt=2
+
+vocab "espiromet*" => 2 términos
+  espirometalica           doc=9 cnt=19
+  espirometalicas          doc=2 cnt=2
+
+vocab "forzad*" => 0 términos
+
+vocab "volum*" => 0 términos
+
+vocab "capac*" => 0 términos
+
+vocab "guayan*" => 1 términos
+  guayana                  doc=15 cnt=19
+
+vocab "mm*" => 1 términos
+  mm                       doc=16 cnt=74
+
+vocab "troquel*" => 2 términos
+  troquelada               doc=8 cnt=9
+  troqueladas              doc=1 cnt=1
+
+vocab "empacad*" => 3 términos
+  empacadura               doc=11 cnt=14
+  empacado                 doc=1 cnt=1
+  empacaduras              doc=1 cnt=1
+
+vocab "juntas*" => 1 términos
+  juntas                   doc=2 cnt=2
+
+términos con acentos conservados (deberían ser 0 con remove_diacritics 2): 0
+ejemplos: 
+
+=== 2. Términos buscados: ¿faltan en el índice o faltan en el corpus? ===
+espirometria           corpus=  0 index=0 match_hits=  0 prefijo_hits=undefined => TERMINO AUSENTE EN EL CORPUS (no es un fallo de FTS5)
+espirometria forzada   corpus=  0 index=0 match_hits=  0 prefijo_hits=undefined => TERMINO AUSENTE EN EL CORPUS (no es un fallo de FTS5)
+volumen                corpus=  0 index=0 match_hits=  0 prefijo_hits=undefined => TERMINO AUSENTE EN EL CORPUS (no es un fallo de FTS5)
+capacidad              corpus=  0 index=0 match_hits=  0 prefijo_hits=undefined => TERMINO AUSENTE EN EL CORPUS (no es un fallo de FTS5)
+forzada                corpus=  0 index=0 match_hits=  0 prefijo_hits=undefined => TERMINO AUSENTE EN EL CORPUS (no es un fallo de FTS5)
+espiro                 corpus=  9 index=0 match_hits=  9 prefijo_hits=undefined => BUSCABLE
+guayana                corpus= 15 index=1 match_hits= 15 prefijo_hits=undefined => BUSCABLE
+MM-5925                corpus=  1 index=0 match_hits= 16 prefijo_hits=undefined => BUSCABLE
+
+=== 3. Comportamiento por columna y de prefijos ===
+bare sin prefijo                   | "espiro"                                 => 0
+prefijo                            | "espiro*"                                => 9
+prefijo citado                     | "\"espiro\"*"                            => 9
+col contenido + prefijo            | "contenido_texto : \"espiro\"*"          => 9
+col metadata + prefijo             | "metadata_json : \"mm\"*"                => 0
+col metadata exacto                | "metadata_json : \"5925\""               => 0
+frase (MM-5925 tokenizado como mm + 5925) | "\"mm\" \"5925\""                        => 1
+OR                                 | "\"guayana\" OR \"zzzz\""                => 15
+AND                                | "\"guayana\" AND \"2018\""               => 11
+NEAR                               | "NEAR(\"mm\" \"5925\")"                  => 1
+
+=== 4. Orden bm25 y snippet (pesos reales) ===
+rowid=16 crude=-0.3795 snip=Tipo de documento: ORDEN_PEDIDO Número: DOC-96670 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF 
+rowid=17 crude=-0.3795 snip=Tipo de documento: ORDEN_PEDIDO Número: DOC-75138 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF 
+rowid=18 crude=-0.3795 snip=Tipo de documento: ORDEN_PEDIDO Número: DOC-97468 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF 
+rowid=19 crude=-0.3795 snip=Tipo de documento: ORDEN_PEDIDO Número: DOC-18514 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF 
+rowid=20 crude=-0.3795 snip=Tipo de documento: ORDEN_PEDIDO Número: DOC-30808 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF 
+buscarLexicamente("guayana") => #16 score=0.5000 bm25=-0.3795 col=contenido_texto | #17 score=0.5000 bm25=-0.3795 col=contenido_texto | #18 score=0.5000 bm25=-0.3795 col=contenido_texto | #19 score=0.5000 bm25=-0.3795 col=contenido_texto | #20 score=0.5000 bm25=-0.3795 col=contenido_texto
+orden bm25 ascendente y score monotono: true
+
+=== 5. Auto-curación sobre la COPIA: detección real de desincronización ===
+state antes : {
+  listo: true,
+  filas: 36,
+  filasBase: 36,
+  reindexado: false,
+  motivo: 'ok'
+}
+state despues de romper: {
+  filasBase: 37,
+  filasFTS: 37,
+  integrity_check: true,
+  nota: 'filasFTS == filasBase porque COUNT(*) delega en la tabla de contenido'
+}
+MATCH "DESGIRO"* sin reparar  => 0
+asegurarIndices (pasada 1): {
+  listo: true,
+  filas: 37,
+  filasBase: 37,
+  reindexado: false,
+  motivo: 'ok'
+}
+MATCH "DESGIRO"* tras pasada 1 => 0
+asegurarIndices (pasada 2, idempotencia): {
+  listo: true,
+  filas: 37,
+  filasBase: 37,
+  reindexado: false,
+  motivo: 'ok'
+}
+tras rebuild forzado: {
+  filas: 37,
+  integrity_check: true,
+  match_desgiro: 1,
+  vocab_total: 695
+}
+copia revertida: { filas: 36, filasBase: 36 }
+
+=== Seguridad de la base real ===
+sha256 antes   : 56f350b70694382f7e300dedf529d5ead4da27119b81a0a64f6efb1e61e3a2d7
+sha256 despues : 56f350b70694382f7e300dedf529d5ead4da27119b81a0a64f6efb1e61e3a2d7
+sin mutaciones : true
+tmp eliminada  : C:\Users\Usuario\AppData\Local\Temp\mamusa-diag-bN9z1P

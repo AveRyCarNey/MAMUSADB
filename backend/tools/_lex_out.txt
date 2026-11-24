@@ -1,0 +1,258 @@
+   · definicion: CREATE VIRTUAL TABLE rag_document_chunk_fts USING fts5( contenido_texto, metadata_json, content='rag_document_chunk', content_rowid='id', tokenize='unicode61 remove_diacritics 2' )
+   · hits para espirometria: 0
+   · consulta rara "AND OR NOT" -> disponible=true hits=12
+   · consulta rara "a b c d e f" -> disponible=true hits=12
+   · consulta rara "NEAR/3" -> disponible=true hits=12
+   · consulta rara "contenido_texto : \"x\"" -> disponible=true hits=12
+   · consulta rara "\"comillas\" y *asteriscos*" -> disponible=true hits=9
+   · consulta rara "unterminolarguisimolisimounterminolarguisimolisimounterminolarguisimolisimounterminolarguisimolisimo" -> disponible=true hits=0
+   · "espirometría": js=0 lexico=0 perdidos=0
+   · "MM-5925": js=18 lexico=16 perdidos=2
+   · copia temporal eliminada: C:\Users\Usuario\AppData\Local\Temp\mamusa-lex-ADGDMQ
+▶ normalización y construcción de MATCH
+  ✔ normalizarParaLexico unifica mayúsculas, acentos y símbolos (1.0621ms)
+  ✔ escaparTermino neutraliza comillas y operadores FTS5 (0.1648ms)
+  ✔ construirMatch produce frase OR AND OR, con prefijo por defecto (1.0977ms)
+  ✔ construirMatch sin prefijo no añade asteriscos (0.1915ms)
+  ✔ construirMatch restringe a columna cuando se pide (0.1717ms)
+  ✔ construirMatch con consulta vacía devuelve match vacío (0.1439ms)
+✔ normalización y construcción de MATCH (4.1585ms)
+▶ asegurarIndicesLexicos: creación idempotente y segura en arranque
+  ✔ primera llamada: crea la virtual con las columnas de la tabla de contenido (112.3528ms)
+  ✔ llamadas repetidas no reindexan ni duplican filas (193.8412ms)
+  ✔ forzar rebuild mantiene la coherencia (96.3818ms)
+  ✔ migración: un índice incompatible con columnas inventadas se recrea (124.4224ms)
+  ✔ si falta la tabla de chunks, informa sin romper nada (0.4406ms)
+  ✖ auto-curación: índice desincronizado se repara solo (13.3109ms)
+✖ asegurarIndicesLexicos: creación idempotente y segura en arranque (544.2033ms)
+▶ buscarLexico / buscarLexicamente sobre la base real (copia)
+  ✔ devuelve la envolvente { disponible, hits, terminos } y nunca lanza (1.3117ms)
+  ✖ ignora mayúsculas y acentos (unicode61 remove_diacritics 2) (1.8987ms)
+  ✖ búsqueda por prefijo: raíz incompleta encuentra la palabra larga (0.9719ms)
+  ✖ AND exige ambos términos; OR los alternatives (5.4345ms)
+  ✖ bm25 ordena por relevancia y scoreLexico cae en 0..1 (0.879ms)
+  ✖ snippet marca los términos encontrados con corchetes (0.8801ms)
+  ✖ metadata_json se indexa (códigos de pedido) y pesa menos que el contenido (23.285ms)
+  ✔ alcance auto llena primero por contenido_texto (1.0127ms)
+  ✔ limite se respeta (1.376ms)
+  ✔ consultas vacías o sin términos devuelven vacío sin tocar FTS (0.1717ms)
+  ✔ consultas que rompen la gramática FTS5 no lanzan (10.2654ms)
+  ✔ si falta el índice, informar sin lanzar (plan B posible para el endpoint) (14.9649ms)
+✖ buscarLexico / buscarLexicamente sobre la base real (copia) (128.365ms)
+▶ triggers AI/AD/AU mantienen el índice sincronizado
+  ✔ INSERT: el nuevo chunk es buscable de inmediato (11.3098ms)
+  ✔ UPDATE: el texto viejo deja de coincidir y el nuevo coincide (23.0771ms)
+  ✔ DELETE (incluido en cascada): desaparece del índice (47.8437ms)
+  ✖ sin triggers, un INSERT desincroniza (justifica crearTriggers en arranque) (20.9891ms)
+✖ triggers AI/AD/AU mantienen el índice sincronizado (175.041ms)
+▶ forma de respuesta de /api/rag/buscar (contrato frontend)
+  ✖ mantiene respuesta_rag, fuentes_documentos y total_fuentes (1.2801ms)
+  ✔ cada fuente trae id, score, snippet y contenido (compatibilidad frontend) (0.6645ms)
+  ✔ sin resultados: respuesta estable, no error (0.5631ms)
+  ✔ índice ausente: signaliza plan B sin romper el contrato (25.9901ms)
+  ✖ paridad con el escaneo JS: el camino léxico no pierde los casos que sí encontraba JS (6.9088ms)
+✖ forma de respuesta de /api/rag/buscar (contrato frontend) (59.0631ms)
+▶ base real mamusa_guayana.db (solo lectura)
+  ✔ el índice FTS5 existente es compatible y está sincronizado (1.3891ms)
+  ✖ buscar sobre la base real en modo lectura no la modifica (6.3753ms)
+✖ base real mamusa_guayana.db (solo lectura) (8.0169ms)
+ℹ tests 35
+ℹ suites 6
+ℹ pass 24
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 932.2101
+
+✖ failing tests:
+
+test at tools\test_busqueda_lexica.js:246:3
+✖ auto-curación: índice desincronizado se repara solo (13.3109ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: 37
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:254:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 37,
+    expected: 37,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:287:3
+✖ ignora mayúsculas y acentos (unicode61 remove_diacritics 2) (1.8987ms)
+  AssertionError [ERR_ASSERTION]: debe haber chunks con espirometría
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:297:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:300:3
+✖ búsqueda por prefijo: raíz incompleta encuentra la palabra larga (0.9719ms)
+  AssertionError [ERR_ASSERTION]: el prefijo debe recuperar resultados
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:303:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:307:3
+✖ AND exige ambos términos; OR los alternatives (5.4345ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(y.hits.length > 0)
+  
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:310:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:327:3
+✖ bm25 ordena por relevancia y scoreLexico cae en 0..1 (0.879ms)
+  AssertionError [ERR_ASSERTION]: necesito al menos 2 hits para validar el orden
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:329:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:345:3
+✖ snippet marca los términos encontrados con corchetes (0.8801ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(hits.length > 0)
+  
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:347:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:357:3
+✖ metadata_json se indexa (códigos de pedido) y pesa menos que el contenido (23.285ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!soloMetadata.hits.map((h) => h.id).includes(idContenido))
+  
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:381:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:515:3
+✖ sin triggers, un INSERT desincroniza (justifica crearTriggers en arranque) (20.9891ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: 33
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:521:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 33,
+    expected: 33,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:594:3
+✖ mantiene respuesta_rag, fuentes_documentos y total_fuentes (1.2801ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(r.fuentes_documentos.length > 0)
+  
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:601:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1794:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:638:3
+✖ paridad con el escaneo JS: el camino léxico no pierde los casos que sí encontraba JS (6.9088ms)
+  AssertionError [ERR_ASSERTION]: "MM-5925" pierde 2 chunks que el escaneo JS encontraba: 24,25
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:657:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tools\test_busqueda_lexica.js:684:3
+✖ buscar sobre la base real en modo lectura no la modifica (6.3753ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(hits > 0)
+  
+      at TestContext.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\test_busqueda_lexica.js:690:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1794:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

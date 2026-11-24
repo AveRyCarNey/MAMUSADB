@@ -1,0 +1,49 @@
+base real    : C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\mamusa_guayana.db
+copia sonda  : C:\Users\Usuario\AppData\Local\Temp\sonda_decisional_1100.db
+sqlite       : 3.53.1
+
+------------------------------------------------------------------------------
+1. esquema real
+------------------------------------------------------------------------------
+table  rag_document_chunk
+  CREATE TABLE rag_document_chunk ( id INTEGER PRIMARY KEY AUTOINCREMENT, tomo_id INTEGER NOT NULL REFERENCES tomo(id) ON DELETE CASCADE, pedido_id INTEGER REFERENCES pedido(id) ON DELETE CASCADE, documento_pedido_id INTEGER REFERENCES documento_pedido(id) ON DELETE CASCADE, indice_chunk INTEGER NOT NULL, contenido_texto TEXT NOT NULL, metadata_json TEXT, embedding_vector TEXT, creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP )
+table  rag_document_chunk_fts
+  CREATE VIRTUAL TABLE rag_document_chunk_fts USING fts5( contenido_texto, metadata_json, content='rag_document_chunk', content_rowid='id', tokenize='unicode61 remove_diacritics 2' )
+table  rag_document_chunk_fts_config
+  CREATE TABLE 'rag_document_chunk_fts_config'(k PRIMARY KEY, v) WITHOUT ROWID
+table  rag_document_chunk_fts_data
+  CREATE TABLE 'rag_document_chunk_fts_data'(id INTEGER PRIMARY KEY, block BLOB)
+table  rag_document_chunk_fts_docsize
+  CREATE TABLE 'rag_document_chunk_fts_docsize'(id INTEGER PRIMARY KEY, sz BLOB)
+table  rag_document_chunk_fts_idx
+  CREATE TABLE 'rag_document_chunk_fts_idx'(segid, term, pgno, PRIMARY KEY(segid, term)) WITHOUT ROWID
+trigger  rag_chunk_lex_ad
+  CREATE TRIGGER rag_chunk_lex_ad AFTER DELETE ON rag_document_chunk BEGIN INSERT INTO rag_document_chunk_fts(rag_document_chunk_fts, rowid, contenido_texto, metadata_json) VALUES ('delete', old.id, IFNULL(old.contenido_texto, ''), IFNULL(old.metadata_json, '')); END
+trigger  rag_chunk_lex_ai
+  CREATE TRIGGER rag_chunk_lex_ai AFTER INSERT ON rag_document_chunk BEGIN INSERT INTO rag_document_chunk_fts(rowid, contenido_texto, metadata_json) VALUES (new.id, IFNULL(new.contenido_texto, ''), IFNULL(new.metadata_json, '')); END
+trigger  rag_chunk_lex_au
+  CREATE TRIGGER rag_chunk_lex_au AFTER UPDATE OF contenido_texto, metadata_json ON rag_document_chunk BEGIN INSERT INTO rag_document_chunk_fts(rag_document_chunk_fts, rowid, contenido_texto, metadata_json) VALUES ('delete', old.id, IFNULL(old.contenido_texto, ''), IFNULL(old.metadata_json, '')); INSERT INTO rag_document_chunk_fts(rowid, contenido_texto, metadata_json) VALUES (new.id, IFNULL(new.contenido_texto, ''), IFNULL(new.metadata_json, '')); END
+chunks=36  fts(le contenido)=36  docsize(realmente indexadas)=36  filas_en_idx=5
+
+------------------------------------------------------------------------------
+2. vocabulario real (fts5vocab, columnas indexadas)
+------------------------------------------------------------------------------
+C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\sonda_decisional.cjs:80
+  db.exec(
+     ^
+
+Error: wrong number of vtable arguments
+    at Object.<anonymous> (C:\Users\Usuario\Desktop\6to_semestre_parte_1\servicio_comunitario_MAMUSA\backend\tools\sonda_decisional.cjs:80:6)
+    at Module._compile (node:internal/modules/cjs/loader:1871:14)
+    at Object..js (node:internal/modules/cjs/loader:2002:10)
+    at Module.load (node:internal/modules/cjs/loader:1594:32)
+    at Module._load (node:internal/modules/cjs/loader:1396:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 1,
+  errstr: 'SQL logic error'
+}
+
+Node.js v24.18.0

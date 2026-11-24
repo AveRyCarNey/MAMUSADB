@@ -1,0 +1,86 @@
+=== esquema real de rag_document_chunk ===
+  id  INTEGER
+  tomo_id  INTEGER
+  pedido_id  INTEGER
+  documento_pedido_id  INTEGER
+  indice_chunk  INTEGER
+  contenido_texto  TEXT
+  metadata_json  TEXT
+  embedding_vector  TEXT
+  creado_en  TIMESTAMP
+
+=== integridad del JOIN a tomo (la ruta usa JOIN interior) ===
+  chunks totales = 36
+  chunks con tomo_id NULL = 0
+  chunks que sobreviven el JOIN = 36
+  chunks que el JOIN descarta: []
+
+=== comparación ruta-JS vs FTS5 ===
+
+"espirometálica"
+  ruta: terminos=["espirometalica"] ids=[1,2,3,4,9]
+  fts : [11,3,1,12,10] MATCH="espirometalica"*
+
+"espirometalica"
+  ruta: terminos=["espirometalica"] ids=[1,2,3,4,9]
+  fts : [11,3,1,12,10] MATCH="espirometalica"*
+
+"espiro"
+  ruta: terminos=["espiro"] ids=[1,2,3,4,9]
+  fts : [11,3,1,12,10] MATCH="espiro"*
+
+"junta espirometalica 4 150 lb"
+  ruta: terminos=["junta","espirometalica","150"] ids=[1,2,3,4,9]
+  fts : [11,3,12,10,1] MATCH="junta espirometalica 4 150 lb"* OR ("junta"* AND "espirometalica"* AND "4"* AND "150"* AND "lb"*) OR ("junta"* OR "espirometalica"* OR "4"* OR "150"* OR "lb"*)
+
+"MM-11117001300"
+  ruta: terminos=["11117001300"] ids=[5]
+  fts : [5,34,11,12,10] MATCH="mm 11117001300"* OR ("mm"* AND "11117001300"*) OR ("mm"* OR "11117001300"*)
+
+"MM-5925"
+  ruta: terminos=["5925"] ids=[34]
+  fts : [34,5,11,12,10] MATCH="mm 5925"* OR ("mm"* AND "5925"*) OR ("mm"* OR "5925"*)
+
+"mm"
+  ruta: terminos=[] ids=[]
+  fts : [5,34,11,12,10] MATCH="mm"*  <<< RUTA VACÍA, FTS SÍ
+
+"10080"
+  ruta: terminos=["10080"] ids=[1,2,3,4,9]
+  fts : [11,12,10,4,3] MATCH="10080"*
+
+"carbono"
+  ruta: terminos=["carbono"] ids=[33]
+  fts : [33] MATCH="carbono"*
+
+"carbones"
+  ruta: terminos=["carbones"] ids=[31,32]
+  fts : [31,32] MATCH="carbones"*
+
+"Pedidos Pendientes por Despachar 2018"
+  ruta: terminos=["pedidos","pendientes","por","despachar","2018"] ids=[13,14,15,16,17]
+  fts : [36,16,17,18,19] MATCH="pedidos pendientes por despachar 2018"* OR ("pedidos"* AND "pendientes"* AND "por"* AND "despachar"* AND "2018"*) OR ("pedidos"* OR "pendientes"* OR "por"* OR "despachar"* OR "2018"*)
+
+"Bauxilum"
+  ruta: terminos=["bauxilum"] ids=[6,28,29,30]
+  fts : [6,29,30,28] MATCH="bauxilum"*
+
+"Orinoco Iron"
+  ruta: terminos=["orinoco","iron"] ids=[5,34,9,10,11]
+  fts : [5,34,31,11,12] MATCH="orinoco iron"* OR ("orinoco"* AND "iron"*) OR ("orinoco"* OR "iron"*)
+
+"troquelada"
+  ruta: terminos=["troquelada"] ids=[1,2,3,4,9]
+  fts : [3,1,11,12,10] MATCH="troquelada"*
+
+"grafito"
+  ruta: terminos=["grafito"] ids=[1,2,3,4,9]
+  fts : [1,11,12,10,4] MATCH="grafito"*
+
+"año"
+  ruta: terminos=["ano"] ids=[1,2,3,4,5]
+  fts : [9,8,7,6,16] MATCH="ano"*
+
+"cláusulas"
+  ruta: terminos=["clausulas"] ids=[4,12]
+  fts : [12,4] MATCH="clausulas"*

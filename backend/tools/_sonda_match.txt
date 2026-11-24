@@ -1,0 +1,207 @@
+
+==========================================================================
+1) cadena MATCH generada por construirMatch + resultado crudo
+==========================================================================
+
+consulta="Ferrominera"  normalizado="ferrominera"  terminos=1
+  MATCH = "\"ferrominera\"*"
+  -> filas MATCH global = 0
+     contenido_texto -> 0
+     metadata_json -> 0
+
+consulta="ferrominera"  normalizado="ferrominera"  terminos=1
+  MATCH = "\"ferrominera\"*"
+  -> filas MATCH global = 0
+     contenido_texto -> 0
+     metadata_json -> 0
+
+consulta="espirometria"  normalizado="espirometria"  terminos=1
+  MATCH = "\"espirometria\"*"
+  -> filas MATCH global = 0
+     contenido_texto -> 0
+     metadata_json -> 0
+
+consulta="espirometría"  normalizado="espirometria"  terminos=1
+  MATCH = "\"espirometria\"*"
+  -> filas MATCH global = 0
+     contenido_texto -> 0
+     metadata_json -> 0
+
+consulta="espirometrica"  normalizado="espirometrica"  terminos=1
+  MATCH = "\"espirometrica\"*"
+  -> filas MATCH global = 0
+     contenido_texto -> 0
+     metadata_json -> 0
+
+consulta="espiro"  normalizado="espiro"  terminos=1
+  MATCH = "\"espiro\"*"
+  -> filas MATCH global = 9
+     contenido_texto -> 9
+     metadata_json -> 0
+
+consulta="MM-5925"  normalizado="mm 5925"  terminos=2
+  MATCH = "\"mm 5925\"* OR (\"mm\"* AND \"5925\"*) OR (\"mm\"* OR \"5925\"*)"
+  -> filas MATCH global = 16
+     contenido_texto -> 16
+     metadata_json -> 0
+
+consulta="mm-5925"  normalizado="mm 5925"  terminos=2
+  MATCH = "\"mm 5925\"* OR (\"mm\"* AND \"5925\"*) OR (\"mm\"* OR \"5925\"*)"
+  -> filas MATCH global = 16
+     contenido_texto -> 16
+     metadata_json -> 0
+
+consulta="10_080"  normalizado="10 080"  terminos=2
+  MATCH = "\"10 080\"* OR (\"10\"* AND \"080\"*) OR (\"10\"* OR \"080\"*)"
+  -> filas MATCH global = 24
+     contenido_texto -> 24
+     metadata_json -> 12
+
+consulta="carbon_orca"  normalizado="carbon orca"  terminos=2
+  MATCH = "\"carbon orca\"* OR (\"carbon\"* AND \"orca\"*) OR (\"carbon\"* OR \"orca\"*)"
+  -> filas MATCH global = 3
+     contenido_texto -> 3
+     metadata_json -> 3
+
+consulta="Pedidos Pendientes por Despachar 2018"  normalizado="pedidos pendientes por despachar 2018"  terminos=5
+  MATCH = "\"pedidos pendientes por despachar 2018\"* OR (\"pedidos\"* AND \"pendientes\"* AND \"por\"* AND \"despachar\"* AND \"2018\"*) OR (\"pedidos\"* OR \"pendientes\"* OR \"por\"* OR \"despachar\"* OR \"2018\"*)"
+  -> filas MATCH global = 26
+     contenido_texto -> 26
+     metadata_json -> 20
+
+consulta="cláusulas"  normalizado="clausulas"  terminos=1
+  MATCH = "\"clausulas\"*"
+  -> filas MATCH global = 2
+     contenido_texto -> 2
+     metadata_json -> 2
+
+consulta="año"  normalizado="ano"  terminos=1
+  MATCH = "\"ano\"*"
+  -> filas MATCH global = 36
+     contenido_texto -> 35
+     metadata_json -> 36
+
+consulta="orinoco iron"  normalizado="orinoco iron"  terminos=2
+  MATCH = "\"orinoco iron\"* OR (\"orinoco\"* AND \"iron\"*) OR (\"orinoco\"* OR \"iron\"*)"
+  -> filas MATCH global = 8
+     contenido_texto -> 8
+     metadata_json -> 8
+
+consulta="11117001300"  normalizado="11117001300"  terminos=1
+  MATCH = "\"11117001300\"*"
+  -> filas MATCH global = 1
+     contenido_texto -> 1
+     metadata_json -> 0
+
+consulta="111170013001"  normalizado="111170013001"  terminos=1
+  MATCH = "\"111170013001\"*"
+  -> filas MATCH global = 0
+     contenido_texto -> 0
+     metadata_json -> 0
+
+consulta="b"  normalizado="b"  terminos=1
+  MATCH = "\"b\"*"
+  -> filas MATCH global = 19
+     contenido_texto -> 19
+     metadata_json -> 4
+
+consulta=""  normalizado=""  terminos=0
+  MATCH = ""
+  -> MATCH vacío: el servicio sale antes de consultar FTS
+
+consulta="   "  normalizado=""  terminos=0
+  MATCH = ""
+  -> MATCH vacío: el servicio sale antes de consultar FTS
+
+consulta="AND OR NOT"  normalizado="and or not"  terminos=3
+  MATCH = "\"and or not\"* OR (\"and\"* AND \"or\"* AND \"not\"*) OR (\"and\"* OR \"or\"* OR \"not\"*)"
+  -> filas MATCH global = 36
+     contenido_texto -> 35
+     metadata_json -> 21
+
+consulta="\""  normalizado=""  terminos=0
+  MATCH = ""
+  -> MATCH vacío: el servicio sale antes de consultar FTS
+
+==========================================================================
+2) variantes de sintaxis sobre las mismas consultas
+==========================================================================
+
+consulta="Ferrominera"  terminos=["ferrominera"]
+  frase sin prefijo                  "\"ferrominera\""                                    filas=0
+  frase con prefijo                  "\"ferrominera\"*"                                   filas=0
+  terminos sueltos con prefijo, OR   "\"ferrominera\"*"                                   filas=0
+  terminos sueltos sin prefijo, AND  "\"ferrominera\""                                    filas=0
+  termino 1 solo con prefijo         "\"ferrominera\"*"                                   filas=0
+  prefijo sin comillas               "ferrominera*"                                       filas=0
+
+consulta="espirometria"  terminos=["espirometria"]
+  frase sin prefijo                  "\"espirometria\""                                   filas=0
+  frase con prefijo                  "\"espirometria\"*"                                  filas=0
+  terminos sueltos con prefijo, OR   "\"espirometria\"*"                                  filas=0
+  terminos sueltos sin prefijo, AND  "\"espirometria\""                                   filas=0
+  termino 1 solo con prefijo         "\"espirometria\"*"                                  filas=0
+  prefijo sin comillas               "espirometria*"                                      filas=0
+
+consulta="MM-5925"  terminos=["mm","5925"]
+  frase sin prefijo                  "\"mm 5925\""                                        filas=1
+  frase con prefijo                  "\"mm 5925\"*"                                       filas=1
+  terminos sueltos con prefijo, OR   "\"mm\"* OR \"5925\"*"                               filas=16
+  terminos sueltos sin prefijo, AND  "\"mm\" AND \"5925\""                                filas=1
+  termino 1 solo con prefijo         "\"mm\"*"                                            filas=16
+  prefijo sin comillas               "mm*"                                                filas=16
+
+consulta="Pedidos Pendientes por Despachar 2018"  terminos=["pedidos","pendientes","por","despachar","2018"]
+  frase sin prefijo                  "\"pedidos pendientes por despachar 2018\""          filas=0
+  frase con prefijo                  "\"pedidos pendientes por despachar 2018\"*"         filas=0
+  terminos sueltos con prefijo, OR   "\"pedidos\"* OR \"pendientes\"* OR \"por\"* OR \"despachar\"* OR \"2018\"*" filas=26
+  terminos sueltos sin prefijo, AND  "\"pedidos\" AND \"pendientes\" AND \"por\" AND \"despachar\" AND \"2018\"" filas=11
+  termino 1 solo con prefijo         "\"pedidos\"*"                                       filas=13
+  prefijo sin comillas               "pedidos*"                                           filas=13
+
+consulta="11117001300"  terminos=["11117001300"]
+  frase sin prefijo                  "\"11117001300\""                                    filas=1
+  frase con prefijo                  "\"11117001300\"*"                                   filas=1
+  terminos sueltos con prefijo, OR   "\"11117001300\"*"                                   filas=1
+  terminos sueltos sin prefijo, AND  "\"11117001300\""                                    filas=1
+  termino 1 solo con prefijo         "\"11117001300\"*"                                   filas=1
+  prefijo sin comillas               "11117001300*"                                       filas=1
+
+==========================================================================
+3) prueba de sintaxis FTS5 en tabla en memoria
+==========================================================================
+  frase exacta                         "\"mm 5925\""                filas=1
+  frase con estrella                   "\"mm 5925\"*"               filas=1
+  frase larga con estrella             "\"mm 5925 pedido\"*"        filas=1
+  estrella sobre ultimo termino de frase "\"mm 5925 ped\"*"           filas=1
+  terminos con estrella sueltos        "mm* AND 5925*"              filas=1
+  estrella sola                        "espiro*"                    filas=1
+  frase con columna                    "a : \"mm 5925\"*"           filas=1
+  frase con columna y espacio          "a : \"mm 5925\" *"          filas=1
+
+==========================================================================
+4) buscarLexico / buscarLexicamente sobre la copia real
+==========================================================================
+"Ferrominera"                              disponible=true hits= 0 terminos=["ferrominera"] ids=[]
+"ferrominera"                              disponible=true hits= 0 terminos=["ferrominera"] ids=[]
+"espirometria"                             disponible=true hits= 0 terminos=["espirometria"] ids=[]
+"espirometría"                             disponible=true hits= 0 terminos=["espirometria"] ids=[]
+"espirometrica"                            disponible=true hits= 0 terminos=["espirometrica"] ids=[]
+"espiro"                                   disponible=true hits= 5 terminos=["espiro"] ids=[11,3,1,12,10]
+"MM-5925"                                  disponible=true hits= 5 terminos=["mm","5925"] ids=[34,5,11,12,10]
+"mm-5925"                                  disponible=true hits= 5 terminos=["mm","5925"] ids=[34,5,11,12,10]
+"10_080"                                   disponible=true hits= 5 terminos=["10","080"] ids=[5,32,11,12,10]
+"carbon_orca"                              disponible=true hits= 3 terminos=["carbon","orca"] ids=[31,33,32]
+"Pedidos Pendientes por Despachar 2018"    disponible=true hits= 5 terminos=["pedidos","pendientes","por","despachar","2018"] ids=[16,17,18,19,20]
+"cláusulas"                                disponible=true hits= 2 terminos=["clausulas"] ids=[12,4]
+"año"                                      disponible=true hits= 5 terminos=["ano"] ids=[9,8,7,6,16]
+"orinoco iron"                             disponible=true hits= 5 terminos=["orinoco","iron"] ids=[5,34,31,11,12]
+"11117001300"                              disponible=true hits= 1 terminos=["11117001300"] ids=[5]
+"111170013001"                             disponible=true hits= 0 terminos=["111170013001"] ids=[]
+"b"                                        disponible=true hits= 5 terminos=["b"] ids=[28,29,30,6,26]
+""                                         disponible=true hits= 0 terminos=[] ids=[]
+"   "                                      disponible=true hits= 0 terminos=[] ids=[]
+"AND OR NOT"                               disponible=true hits= 5 terminos=["and","or","not"] ids=[28,7,6,25,31]
+"\""                                       disponible=true hits= 0 terminos=[] ids=[]
+
+(copia temporal eliminada)

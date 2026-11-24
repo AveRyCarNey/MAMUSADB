@@ -1,0 +1,31 @@
+{
+  "chunks": 36,
+  "terms": [],
+  "like": {
+    "espiromet_ascii": 9,
+    "spiromet": 9,
+    "volumen": 0,
+    "guayana": 15,
+    "c5925": 1,
+    "null_content": 0,
+    "empty_content": 0
+  },
+  "samples": [
+    {
+      "id": 1,
+      "trozo": "TANZAS | Vendedor: R. SILVA | Fecha: 28/06/2014 | Cantidad 6 PZA Empacadura troquelada MM-4070 | Cantidad 12 PZA Junta Espirometálica 4\" 150LB JC SS304 GRAFITO | Cantidad 2 PZA Junta Espirometálica 32\" 150LB JC SS304 GRAFITO SERIE A | Subtotal 16.596 | IVA 1.991,52 | Total 18.587,52 | 1. FORMA DE PA"
+    },
+    {
+      "id": 2,
+      "trozo": "ROQUELADA 20\" X 1/16\" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)\n- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4\" 150 LB. \"JC\" MATERIAL SS304 GRAFITO (precio 170, total 2040)\n- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32\" 150 LB TIPO \"JC\" MATERIAL SS 304 GRAFITO, SERIE \"A\" (pr"
+    },
+    {
+      "id": 3,
+      "trozo": "de pago: CREDITO\nTotales: subtotal 16596, IVA 1991.52, total 18587.52\nTexto del documento: Oferta comercial por juntas espirometálicas serie JC y empacaduras troqueladas\nArtículos:\n- 6 PZA MM-4070 EMPACADURA TROQUELADA 20\" X 1/16\" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)\n-"
+    },
+    {
+      "id": 4,
+      "trozo": "ROQUELADA 20\" X 1/16\" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)\n- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4\" 150 LB. \"JC\" MATERIAL SS304 GRAFITO (precio 170, total 2040)\n- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32\" 150 LB TIPO \"JC\" MATERIAL SS 304 GRAFITO, SERIE \"A\" (pr"
+    }
+  ]
+}

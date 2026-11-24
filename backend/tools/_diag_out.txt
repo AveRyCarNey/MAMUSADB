@@ -1,0 +1,57 @@
+vocab columnas: [ 'term', 'doc', 'cnt' ]
+vocab total: 685
+raiz espirom: [{"term":"espirometalica","doc":9,"cnt":19},{"term":"espirometalicas","doc":2,"cnt":2}]
+raiz forzad: []
+raiz capacid: []
+raiz vital: []
+raiz lote: []
+raiz mm: [{"term":"1850mm","doc":1,"cnt":1},{"term":"295mm","doc":1,"cnt":2},{"term":"295x295x300mm","doc":1,"cnt":1},{"term":"300mm","doc":1,"cnt":1},{"term":"340mm","doc":1,"cnt":1},{"term":"592mm","doc":1,"cnt":2},{"term":"592x592x340mm","doc":1,"cnt":1},{"term":"mm","doc":16,"cnt":74}]
+raiz 5925: [{"term":"5925","doc":1,"cnt":4}]
+raiz guayana: [{"term":"guayana","doc":15,"cnt":19}]
+raiz volumen: []
+raiz prueba: []
+raiz informe: []
+
+--- chunks 20..30 (contenido/metadata) ---
+20 | Tipo de documento: ORDEN_PEDIDO Número: DOC-30808 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF J-30561362-1) Vendedor: SUCURSAL GUAYANA Orden de compra: DOC-30808 Forma de pago: CREDITO 30 DIAS Totales: subtotal 0, IVA 0, total 0 Texto del documento: Documento digitalizado 17950347292
+   meta: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-30808","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+21 | Tipo de documento: ORDEN_PEDIDO Número: DOC-01644 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF J-30561362-1) Vendedor: SUCURSAL GUAYANA Orden de compra: DOC-01644 Forma de pago: CREDITO 30 DIAS Totales: subtotal 0, IVA 0, total 0 Texto del documento: Documento digitalizado 17950350001
+   meta: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-01644","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+22 | Tipo de documento: ORDEN_PEDIDO Número: DOC-41812 Fecha: 2018-01-01 | Año: 2018 Cliente: FIBRANOVA, C.A. (RIF J-30561362-1) Vendedor: SUCURSAL GUAYANA Orden de compra: DOC-41812 Forma de pago: CREDITO 30 DIAS Totales: subtotal 0, IVA 0, total 0 Texto del documento: Documento digitalizado 17950370347
+   meta: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-41812","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+23 | Archivo: CamScanner 9-11-26 10.12.pdf | Página: 1 Tipo de documento: otro Número: S/N-CAMSCANNER-9-11-26-10-12-PDF-p1 Fecha: 2010-09-29 | Año: 2010 Empresa emisora: CONFLUVENSA S.A. Cliente: Filven SA Vendedor: FIBRANOVA C.A. | Comprador: — Orden de compra: sin O/C | Entrega: — | Transporte: — Forma
+   meta: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":1,"tipo_documento":"otro","numero_documento":"S/N-CAMSCANNER-9-11-26-10-12-PDF-p1","cliente":"Filven SA","ano":2010}
+24 | Archivo: CamScanner 9-11-26 10.12.pdf | Página: 2 Tipo de documento: orden_compra Número: 4500154683 Fecha: 2010-09-09 | Año: 2010 Empresa emisora: CONFLUVENSA S.A. Cliente: FIBRANOVA C.A. Vendedor: FILVENSA S.A | Comprador: FIBRANOVA C.A. Orden de compra: 4500154683 | Entrega: 30.09.2010 | Transpor
+   meta: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":2,"tipo_documento":"orden_compra","numero_documento":"4500154683","cliente":"FIBRANOVA C.A.","ano":2010}
+25 | Archivo: CamScanner 9-11-26 10.12.pdf | Página: 4 Tipo de documento: otro Número: 6-10-2010 Fecha: 2010-10-06 | Año: 2010 Empresa emisora: CONFLUVENSA S.A. Cliente: MASISA Vendedor: ERNESTO DOMADIN | Comprador: RAMON MARTINEZ Orden de compra: sin O/C | Entrega: — | Transporte: — Forma de pago: no in
+   meta: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":4,"tipo_documento":"otro","numero_documento":"6-10-2010","cliente":"MASISA","ano":2010}
+26 | Archivo: CamScanner 9-11-26 10.12.pdf | Página: 3 Tipo de documento: otro Número: 09-0590-10 Fecha: 2010-10-07 | Año: 2010 Empresa emisora: CONFLUVENSA S.A. Cliente: FIBRANOVA Vendedor: JOSE F. BRITO | Comprador: SR. RAMON MARTINEZ Orden de compra: 6000042709 | Entrega: — | Transporte: — Forma de pa
+   meta: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":3,"tipo_documento":"otro","numero_documento":"09-0590-10","cliente":"FIBRANOVA","ano":2010}
+27 | Archivo: CamScanner 9-11-26 10.12.pdf | Página: 5 Tipo de documento: otro Número: 6000042709 Fecha: 2010-10-05 | Año: 2010 Empresa emisora: CONFLUVENSA S.A. Cliente: FIBRANOVA C.A. Vendedor: sin vendedor | Comprador: FIBRANOVA C.A. Orden de compra: sin O/C | Entrega: 30.10.2010 | Transporte: Entrega
+   meta: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":5,"tipo_documento":"otro","numero_documento":"6000042709","cliente":"FIBRANOVA C.A.","ano":2010}
+28 | Archivo: CamScanner 9-11-26 10.23.pdf | Página: 2 Tipo de documento: comprobante_pedido Número: 4500195572 Fecha: 2014-09-02 | Año: 2014 Empresa emisora: CONFLUVENSA S.A. Cliente: sin cliente Vendedor: Confluvensa, S.A | Comprador: — Orden de compra: sin O/C | Entrega: — | Transporte: — Forma de pag
+   meta: {"archivo":"CamScanner 9-11-26 10.23.pdf","pagina":2,"tipo_documento":"comprobante_pedido","numero_documento":"4500195572","cliente":null,"ano":2014}
+29 | Archivo: CamScanner 9-11-26 10.23.pdf | Página: 1 Tipo de documento: comprobante_pedido Número: 4500195572 Fecha: 2014-09-02 | Año: 2014 Empresa emisora: CONFLUVENSA S.A. Cliente: C.V.G. BAUXILUM C.A. Vendedor: Confluvensa, S.A | Comprador: C.V.G. BAUXILUM C.A. Orden de compra: 10114219 | Entrega: 0
+   meta: {"archivo":"CamScanner 9-11-26 10.23.pdf","pagina":1,"tipo_documento":"comprobante_pedido","numero_documento":"4500195572","cliente":"C.V.G. BAUXILUM C.A.","ano":2014}
+30 | Archivo: CamScanner 9-11-26 10.23.pdf | Página: 3 Tipo de documento: comprobante_pedido Número: 4500194970 Fecha: 2014-08-05 | Año: 2014 Empresa emisora: CONFLUVENSA S.A. Cliente: C.V.G. BAUXILUM C.A. Vendedor: Confluvensa, S.A. | Comprador: C.V.G. BAUXILUM C.A. Orden de compra: sin O/C | Entrega: 1
+   meta: {"archivo":"CamScanner 9-11-26 10.23.pdf","pagina":3,"tipo_documento":"comprobante_pedido","numero_documento":"4500194970","cliente":"C.V.G. BAUXILUM C.A.","ano":2014}
+
+--- filas cuyo texto contiene espirom (crudo) ---
+1 | Tipo de documento: COMPROBANTE_PEDIDO Número: 8693 Fecha: 2014-06-28 | Año: 2014 Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7) Vendedor: R. SILVA Orden de compra: OC-0012007 F
+2 | Tipo de documento: ORDEN_PEDIDO Número: OC-0012007 Fecha: 2014-06-20 | Año: 2014 Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7) Vendedor: Procura Comsigua Orden de compra: OC-0
+3 | Tipo de documento: COTIZACION Número: COT-2014-089 Fecha: 2014-06-15 | Año: 2014 Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7) Vendedor: R. SILVA Orden de compra: OC-0012007 F
+4 | Tipo de documento: CLAUSULAS Número: COND-GEN-CSG Fecha: 2014-06-20 | Año: 2014 Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7) Vendedor: R. SILVA Orden de compra: OC-0012007 Fo
+9 | Tipo de documento: COMPROBANTE_PEDIDO Número: 8693-6434 Fecha: 2026-11-18 | Año: 2018 Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0) Vendedor: R. SILVA Orden de compra: OC-0012007 Forma d
+10 | Tipo de documento: ORDEN_PEDIDO Número: OC-0012007 Fecha: 2026-11-18 | Año: 2018 Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0) Vendedor: Procura Planta Orden de compra: OC-0012007 Forma 
+11 | Tipo de documento: COTIZACION Número: COT-8693-6434 Fecha: 2026-11-18 | Año: 2018 Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0) Vendedor: R. SILVA Orden de compra: OC-0012007 Forma de pa
+12 | Tipo de documento: CLAUSULAS Número: COND-GEN Fecha: 2026-11-18 | Año: 2018 Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0) Vendedor: R. SILVA Orden de compra: OC-0012007 Forma de pago: no
+34 | Archivo: Proppants vzla pedidos por despachar 2018.pdf | Página: 1 Tipo de documento: comprobante_pedido Número: 12337 Fecha: 2018-04-10 | Año: 2018 Empresa emisora: CONFLUVENSA S.A. (RIF J-29637386-8
+
+--- filas cuyo texto/metadata contiene 5925 ---
+34 |C: Archivo: Proppants vzla pedidos por despachar 2018.pdf | Página: 1 Tipo de documento: comprobante_pedido Número: 12337 Fecha: 2018-04-10 | Año: 2018 Empresa emisora: CONFLUVENSA S.A. (RIF J-29637386-8 |M: {"archivo":"Proppants vzla pedidos por despachar 2018.pdf","pagina":1,"tipo_documento":"comprobante_pedido","numero_documento":"12337","cliente":"ORINOCO IRON, S.C.S.","ano":2018}
+
+--- codigo de punto 24/25: char codes alrededor de MM-5925 ---
+24 sin 5925
+25 sin 5925
+
+--- total chunks: 36

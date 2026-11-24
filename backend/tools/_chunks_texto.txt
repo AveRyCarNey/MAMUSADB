@@ -1,0 +1,606 @@
+### id=1 indice=0
+Tipo de documento: COMPROBANTE_PEDIDO
+Número: 8693
+Fecha: 2014-06-28 | Año: 2014
+Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7)
+Vendedor: R. SILVA
+Orden de compra: OC-0012007
+Forma de pago: CREDITO 30 DÍAS
+Totales: subtotal 16596, IVA 1991.52, total 18587.52
+Texto del documento: CONFLUVENSA S.A. | RIF J-29637386-8 | COMPROBANTE DE PEDIDO Nº 8693 | Cliente: COMSIGUA, C.A | Dirección: SECTOR PUNTA CUCHILLO ZONA INDUST MATANZAS | Vendedor: R. SILVA | Fecha: 28/06/2014 | Cantidad 6 PZA Empacadura troquelada MM-4070 | Cantidad 12 PZA Junta Espirometálica 4" 150LB JC SS304 GRAFITO | Cantidad 2 PZA Junta Espirometálica 32" 150LB JC SS304 GRAFITO SERIE A | Subtotal 16.596 | IVA 1.991,52 | Total 18.587,52 | 1. FORMA DE PAGO: CREDITO 30 DÍAS | 2. O/C Nº OC-0012007 | 3. ENTREGA: 11-07-2014 | 4. TRANSPORTE: NUESTRO
+Notas manuscritas: Anotación manuscrita: Signo de interrogación grande al lado del total 18.587,52. Vendedor R. Silva con rúbrica firmada.
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"COMPROBANTE_PEDIDO","numero_documento":"8693","cliente":"COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA)","ano":2014,"pagina":null}
+
+### id=2 indice=1
+Tipo de documento: ORDEN_PEDIDO
+Número: OC-0012007
+Fecha: 2014-06-20 | Año: 2014
+Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7)
+Vendedor: Procura Comsigua
+Orden de compra: OC-0012007
+Forma de pago: 30 DÍAS
+Totales: subtotal 16596, IVA 1991.52, total 18587.52
+Texto del documento: Orden de compra Comsigua materiales de sellado para planta de briquetas
+Notas manuscritas: Firmado compras Comsigua
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"OC-0012007","cliente":"COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA)","ano":2014,"pagina":null}
+
+### id=3 indice=2
+Tipo de documento: COTIZACION
+Número: COT-2014-089
+Fecha: 2014-06-15 | Año: 2014
+Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7)
+Vendedor: R. SILVA
+Orden de compra: OC-0012007
+Forma de pago: CREDITO
+Totales: subtotal 16596, IVA 1991.52, total 18587.52
+Texto del documento: Oferta comercial por juntas espirometálicas serie JC y empacaduras troqueladas
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"COTIZACION","numero_documento":"COT-2014-089","cliente":"COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA)","ano":2014,"pagina":null}
+
+### id=4 indice=3
+Tipo de documento: CLAUSULAS
+Número: COND-GEN-CSG
+Fecha: 2014-06-20 | Año: 2014
+Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) (RIF J-30123456-7)
+Vendedor: R. SILVA
+Orden de compra: OC-0012007
+Forma de pago: no indicada
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Cláusulas Generales de Adquisición de Bienes y Materiales Comsigua
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"CLAUSULAS","numero_documento":"COND-GEN-CSG","cliente":"COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA)","ano":2014,"pagina":null}
+
+### id=5 indice=4
+Tipo de documento: COMPROBANTE_PEDIDO
+Número: 12337
+Fecha: 2016-04-10 | Año: 2016
+Cliente: BRIQUETERA DEL ORINOCO (ORINOCO IRON) (RIF J-50438419-4)
+Vendedor: Rafael Silva
+Orden de compra: 4550051039
+Forma de pago: CRÉDITO 30 DÍAS
+Totales: subtotal 185000000, IVA 22200000, total 207200000
+Texto del documento: Comprobante 12337 Orinoco Iron
+Artículos:
+- 63 UND MM-11117001300 JUNTA TIPO "JC" 84" 300LB 304 GRAF (precio 125000, total 7875000)
+- 365 UND MM-1000301300 JUNTA TIPO "JC" 1/2" 300/600LB 304 GRAF (precio 15400, total 5621000)
+- 750 UND MM-1001001300 JUNTA TIPO "JC" 1" 150LB 304 GRAF (precio 18200, total 13650000)
+- 400 UND MM-1001101300 JUNTA TIPO "JC" 1" 300/600LB 304 GRAF (precio 21000, total 8400000)
+- 370 UND MM-1003001300 JUNTA TIPO "JC" 3" 150LB 304 GRAF (precio 34500, total 12765000)
+- 88 UND MM-1011201300 JUNTA TIPO "JC" 24" 150LB 304 GRAF (precio 115000, total 10120000)
+- 1000 UND MM-1006101300 JUNTA TIPO "JC" 6" 300LB 304 GRAF (precio 48000, total 48000000)
+- 29 UND MM-1022801300 JUNTA TIPO "JC" 32" 600LB "B" 304 GRAF (precio 198000, total 5742000)
+- 400 UND MM-1001101300 JUNTA TIPO "JC" 1" 300/600LB 304 GRAF (precio 21000, total 8400000)
+- 100 UND MM-1009501300 JUNTA TIPO "JC" 16" 300LB 304 GRAF (precio 142000, total 14200000)
+- 1069 UND MM-1002301300 JUNTA TIPO "JC" 2" 300/600LB 304 GRAF (precio 26000, total 27794000)
+- 15 UND MM-1022101300 JUNTA TIPO "JC" 30" 400LB "B" 304 GRAF (precio 185000, total 2775000)
+- 5 UND MM-11117001300 JUNTA TIPO "JCI" 84" 300LB 304 GRAF (precio 125000, total 625000)
+- 100 UND MM-1011301300 JUNTA TIPO "JC" 24" 300LB 304 GRAF (precio 135000, total 13500000)
+--- metadata: {"tipo_documento":"COMPROBANTE_PEDIDO","numero_documento":"12337","cliente":"BRIQUETERA DEL ORINOCO (ORINOCO IRON)","ano":2016,"pagina":null}
+
+### id=6 indice=5
+Tipo de documento: COMPROBANTE_PEDIDO
+Número: 4500195572
+Fecha: 2018-02-14 | Año: 2018
+Cliente: C.V.G. BAUXILUM, C.A. (RIF J-00045432-1)
+Vendedor: Yamel Pérez
+Orden de compra: 10114219
+Forma de pago: CONTADO C/P FACTURA
+Totales: subtotal 242000, IVA 29040, total 271040
+Texto del documento: Bauxilum empaques
+Notas manuscritas: Aprobado Yamel Pérez
+Artículos:
+- 100 LB MM-5320-3/4 Empaque Cuadr. Fibra Sintet. 5320 - 3/4" Synthepak (precio 2420, total 242000)
+--- metadata: {"tipo_documento":"COMPROBANTE_PEDIDO","numero_documento":"4500195572","cliente":"C.V.G. BAUXILUM, C.A.","ano":2018,"pagina":null}
+
+### id=7 indice=6
+Tipo de documento: COMPROBANTE_PEDIDO
+Número: 12284
+Fecha: 2018-01-20 | Año: 2018
+Cliente: FERROATLANTICA DE VENEZUELA (FERROVEN) (RIF J-00066778-9)
+Vendedor: V21
+Orden de compra: 117A0005
+Forma de pago: Contado c/p factura
+Totales: subtotal 8466000, IVA 592620, total 9058620
+Texto del documento: Ferroven tela FV
+Notas manuscritas: IVA al 7%
+Artículos:
+- 1 ROLLO 1250-FV Rollo de tela F.V. 1/16 x 40 mt / 1250 FV (precio 8466000, total 8466000)
+--- metadata: {"tipo_documento":"COMPROBANTE_PEDIDO","numero_documento":"12284","cliente":"FERROATLANTICA DE VENEZUELA (FERROVEN)","ano":2018,"pagina":null}
+
+### id=8 indice=7
+Tipo de documento: COMPROBANTE_PEDIDO
+Número: 09-0590-10
+Fecha: 2018-05-12 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: JOSE F. BRITO
+Orden de compra: 6000042709
+Forma de pago: 30 DIAS
+Totales: subtotal 1704, IVA 204.48, total 1908.48
+Texto del documento: Mangas filtrantes Macapaima
+Artículos:
+- 12 UND 66828043 MANGA FILTRANTE DE Ø 160 MM X 1850 MM MATERIAL: PE/PE 531 (precio 142, total 1704)
+--- metadata: {"tipo_documento":"COMPROBANTE_PEDIDO","numero_documento":"09-0590-10","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=9 indice=8
+Tipo de documento: COMPROBANTE_PEDIDO
+Número: 8693-6434
+Fecha: 2026-11-18 | Año: 2018
+Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0)
+Vendedor: R. SILVA
+Orden de compra: OC-0012007
+Forma de pago: CREDITO 30 DÍAS
+Totales: subtotal 16596, IVA 1991.52, total 18587.52
+Texto del documento: COMPROBANTE DE PEDIDO Nº 8693-6434 | Cliente: COMPLEJO SIDERURGICO DE GUAYANA (COMSIGUA) | RIF: J-30123456-7 | Vendedor: R. SILVA | Fecha: 28/06/2014
+Notas manuscritas: Anotación manuscrita: Signo de interrogación al lado del total. Rúbrica de vendedor R. Silva.
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"COMPROBANTE_PEDIDO","numero_documento":"8693-6434","cliente":"SIDERURGICA DEL ORINOCO (SIDOR)","ano":2018,"pagina":null}
+
+### id=10 indice=9
+Tipo de documento: ORDEN_PEDIDO
+Número: OC-0012007
+Fecha: 2026-11-18 | Año: 2018
+Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0)
+Vendedor: Procura Planta
+Orden de compra: OC-0012007
+Forma de pago: 30 DÍAS
+Totales: subtotal 16596, IVA 1991.52, total 18587.52
+Texto del documento: Orden de compra emitida por cliente
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"OC-0012007","cliente":"SIDERURGICA DEL ORINOCO (SIDOR)","ano":2018,"pagina":null}
+
+### id=11 indice=10
+Tipo de documento: COTIZACION
+Número: COT-8693-6434
+Fecha: 2026-11-18 | Año: 2018
+Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0)
+Vendedor: R. SILVA
+Orden de compra: OC-0012007
+Forma de pago: CREDITO
+Totales: subtotal 16596, IVA 1991.52, total 18587.52
+Texto del documento: Cotización previa de juntas espirometálicas
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"COTIZACION","numero_documento":"COT-8693-6434","cliente":"SIDERURGICA DEL ORINOCO (SIDOR)","ano":2018,"pagina":null}
+
+### id=12 indice=11
+Tipo de documento: CLAUSULAS
+Número: COND-GEN
+Fecha: 2026-11-18 | Año: 2018
+Cliente: SIDERURGICA DEL ORINOCO (SIDOR) (RIF J-00054321-0)
+Vendedor: R. SILVA
+Orden de compra: OC-0012007
+Forma de pago: no indicada
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Cláusulas Generales de Adquisición de Bienes y Materiales
+Artículos:
+- 6 PZA MM-4070 EMPACADURA TROQUELADA 20" X 1/16" 150 LB. R.F. MATERIAL MM-4070. MM-0-10-094 (precio 746, total 4476)
+- 12 PZA MM-1004001300 JUNTA ESPIROMETALICA 4" 150 LB. "JC" MATERIAL SS304 GRAFITO (precio 170, total 2040)
+- 2 PZA MM-1022801300 JUNTA ESPIROMETALICA 32" 150 LB TIPO "JC" MATERIAL SS 304 GRAFITO, SERIE "A" (precio 5040, total 10080)
+--- metadata: {"tipo_documento":"CLAUSULAS","numero_documento":"COND-GEN","cliente":"SIDERURGICA DEL ORINOCO (SIDOR)","ano":2018,"pagina":null}
+
+### id=13 indice=12
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-16473
+Fecha: 2018-01-01 | Año: 2018
+Cliente: C.V.G. VENALUM, C.A. (RIF J-00012345-6)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-16473
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795030715108_Pedidos_Pendientes_por_Despachar.pdf (1 páginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795030715108_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-16473","cliente":"C.V.G. VENALUM, C.A.","ano":2018,"pagina":null}
+
+### id=14 indice=13
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-56320
+Fecha: 2018-01-01 | Año: 2018
+Cliente: C.V.G. VENALUM, C.A. (RIF J-00012345-6)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-56320
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795030754801_Pedidos_Pendientes_por_Despachar.pdf (1 páginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795030754801_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-56320","cliente":"C.V.G. VENALUM, C.A.","ano":2018,"pagina":null}
+
+### id=15 indice=14
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-71928
+Fecha: 2018-01-01 | Año: 2018
+Cliente: C.V.G. VENALUM, C.A. (RIF J-00012345-6)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-71928
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795031671308_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795031671308_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-71928","cliente":"C.V.G. VENALUM, C.A.","ano":2018,"pagina":null}
+
+### id=16 indice=15
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-96670
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-96670
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795033694436_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795033694436_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-96670","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=17 indice=16
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-75138
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-75138
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795034173782_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795034173782_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-75138","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=18 indice=17
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-97468
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-97468
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795034295801_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795034295801_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-97468","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=19 indice=18
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-18514
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-18514
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795034617100_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795034617100_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-18514","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=20 indice=19
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-30808
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-30808
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795034729265_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795034729265_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-30808","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=21 indice=20
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-01644
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-01644
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795035000160_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795035000160_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-01644","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=22 indice=21
+Tipo de documento: ORDEN_PEDIDO
+Número: DOC-41812
+Fecha: 2018-01-01 | Año: 2018
+Cliente: FIBRANOVA, C.A. (RIF J-30561362-1)
+Vendedor: SUCURSAL GUAYANA
+Orden de compra: DOC-41812
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 0, IVA 0, total 0
+Texto del documento: Documento digitalizado 1795037034790_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+Artículos:
+- 1 DOC S/C DOCUMENTO ESCANEADO (1795037034790_Pedidos_Pendientes_por_Despachar.pdf) - SIN CONEXION IA (precio 0, total 0)
+--- metadata: {"tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-41812","cliente":"FIBRANOVA, C.A.","ano":2018,"pagina":null}
+
+### id=23 indice=22
+Archivo: CamScanner 9-11-26 10.12.pdf | Página: 1
+Tipo de documento: otro
+Número: S/N-CAMSCANNER-9-11-26-10-12-PDF-p1
+Fecha: 2010-09-29 | Año: 2010
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: Filven SA
+Vendedor: FIBRANOVA C.A. | Comprador: —
+Orden de compra: sin O/C | Entrega: — | Transporte: —
+Forma de pago: no indicada
+Totales: subtotal 0, IVA 0 (?%), total 0 Bs
+Observaciones: (6 Pzas) NUEVAS
+Notas manuscritas: 0414-8753463 Edgar Lagos Jefe mecanico; Jose Luis / C.I. V 19058204
+Artículos:
+- 01  S/C Filtro de Aire 295 x 295 x 300 mm (precio 0, total 0)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":1,"tipo_documento":"otro","numero_documento":"S/N-CAMSCANNER-9-11-26-10-12-PDF-p1","cliente":"Filven SA","ano":2010}
+
+### id=24 indice=23
+Archivo: CamScanner 9-11-26 10.12.pdf | Página: 2
+Tipo de documento: orden_compra
+Número: 4500154683
+Fecha: 2010-09-09 | Año: 2010
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: FIBRANOVA C.A.
+Vendedor: FILVENSA S.A | Comprador: FIBRANOVA C.A.
+Orden de compra: 4500154683 | Entrega: 30.09.2010 | Transporte: —
+Forma de pago: Contra recepción factura, 30 días
+Totales: subtotal 1.855,80, IVA 0 (?%), total 1.855,80 Bs
+Notas manuscritas: 233M01; 234M02; FALTÓ ESTE FILTRO
+Artículos:
+- 2  S/C FILTRO DE AIRE 592x592X340MM FILTRO DE AIRE MEDIDAS: 592MM X 592MM X 340MM ESPESOR: 1" MATERIAL: POLIESTER SINTETICO MARCO DE ALUMINIO (precio 735,00, total 1.470,00)
+- 1  S/C FILTRO DE AIRE 295x295X300MM FILTRO DE AIRE MEDIDAS: 295MM X 295MM X 300MM ESPESOR: 1/2" MATERIAL: POLIESTER SINTETICO MARCO DE ALUMINIO (precio 385,80, total 385,80)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":2,"tipo_documento":"orden_compra","numero_documento":"4500154683","cliente":"FIBRANOVA C.A.","ano":2010}
+
+### id=25 indice=24
+Archivo: CamScanner 9-11-26 10.12.pdf | Página: 4
+Tipo de documento: otro
+Número: 6-10-2010
+Fecha: 2010-10-06 | Año: 2010
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: MASISA
+Vendedor: ERNESTO DOMADIN | Comprador: RAMON MARTINEZ
+Orden de compra: sin O/C | Entrega: — | Transporte: —
+Forma de pago: no indicada
+Totales: subtotal 0, IVA 0 (?%), total 0 Bs
+Observaciones: Nº DE PARTE = 66B2B043.
+Notas manuscritas: FIBRONOVA, C.A.
+Artículos:
+- 12  S/C Mangas Ø: 160 L: 1850MM (precio 0, total 0)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":4,"tipo_documento":"otro","numero_documento":"6-10-2010","cliente":"MASISA","ano":2010}
+
+### id=26 indice=25
+Archivo: CamScanner 9-11-26 10.12.pdf | Página: 3
+Tipo de documento: otro
+Número: 09-0590-10
+Fecha: 2010-10-07 | Año: 2010
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: FIBRANOVA
+Vendedor: JOSE F. BRITO | Comprador: SR. RAMON MARTINEZ
+Orden de compra: 6000042709 | Entrega: — | Transporte: —
+Forma de pago: 30 DIAS
+Totales: subtotal 1.704,00, IVA 204,48 (?%), total 1.908,48 Bs
+Observaciones: ORDEN DE COMPRA A NOMBRE DE: FILVENSA, S.A. LUGAR DE ENTREGA : SU ALMACEN
+Artículos:
+- 12,00  S/C MANGA FILTRANTE DE Ø 160 MM X 1850 MM MATERIAL: PE/PE 531 (precio 142,00, total 1.704,00)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":3,"tipo_documento":"otro","numero_documento":"09-0590-10","cliente":"FIBRANOVA","ano":2010}
+
+### id=27 indice=26
+Archivo: CamScanner 9-11-26 10.12.pdf | Página: 5
+Tipo de documento: otro
+Número: 6000042709
+Fecha: 2010-10-05 | Año: 2010
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: FIBRANOVA C.A.
+Vendedor: sin vendedor | Comprador: FIBRANOVA C.A.
+Orden de compra: sin O/C | Entrega: 30.10.2010 | Transporte: Entregar a: FIVE Planta Macapaima, Macapaima, Macapaima
+Forma de pago: no indicada
+Totales: subtotal 0, IVA 0 (?%), total 0 Bs
+Observaciones: NOTAS IMPORTANTES: 1.- FAVOR INDICAR: A) MEJOR LUGAR DE ENTREGA, MONEDA DE COTIZACION, DESCUENTOS, FORMAS DE PAGO. B) EN CASO DE NECESITAR MAS TIEMPO PARA ENTREGAR OFERTA FAVOR INFORMAR POR ESCRITO, PARA AMPLIAR EL PLAZO A TODOS LOS PROVEEDORES DE ESTE PROCESO. C) EN CASO DE OFERTAR UN SUSTITUTO A LO SOLICITADO, FAVOR ADJUNTAR HOJA TECNICA EN SU OFERTA. 2.- LOS PRODUCTOS COTIZADOS DEBERAN CUMPLIR CON TODA LA NORMATIVA LEGAL VIGENTE, TANTO EN SU ELABORACION, IMPORTACION, COMERCIALIZACION Y TRANSPORTE Y, EN ESPECIAL CONTAR CON LAS LICENCIAS, PATENTES, AUTORIZACIONES SANITARIAS, U OTRAS QUE SE REQUIERAN DE ACUERDO A LA LEGISLACION . LA EMPRESA SE RESERVA EL DERECHO DE CORROBORAR EL CUMPLIMIENTO DE DICHA OBLIGACION, PUDIENDO REQUERIR AL EFECTO LOS DOCUMENTOS HABILITANTES CORRESPONDIENTES. PARA NUESTRA EMPRESA, LA CALIDAD, EL MEDIO AMBIENTE Y LA SEGURIDAD Y SALUD OCUPACIONAL SON EL FUNDAMENTO DE SU GESTION INTEGRAL. HACE EXTENSIVO ESTE COMPROMISO A TODOS SUS PROVEEDORES.
+Artículos:
+-   S/C MANGA FILTRANTE 160X1850 MM # 66828043 (precio 0, total 0)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.12.pdf","pagina":5,"tipo_documento":"otro","numero_documento":"6000042709","cliente":"FIBRANOVA C.A.","ano":2010}
+
+### id=28 indice=27
+Archivo: CamScanner 9-11-26 10.23.pdf | Página: 2
+Tipo de documento: comprobante_pedido
+Número: 4500195572
+Fecha: 2014-09-02 | Año: 2014
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: sin cliente
+Vendedor: Confluvensa, S.A | Comprador: —
+Orden de compra: sin O/C | Entrega: — | Transporte: —
+Forma de pago: no indicada
+Totales: subtotal 242.000,00, IVA 0 (?%), total 242.000,00 Bs
+Observaciones: FORMA PARTE INTEGRANTE DEL PEDIDO LOS SIGUIENTES DOCUMENTOS:
+LAS CONDICIONES GENERALES DE CONTRATACIÓN PARA LA ADQUISICIÓN DE BIENES, MATERIALES, OBRAS Y SERVICIOS, DISPONIBLE EN HTTP://WWW.BAUXILUM.COM.VE/ES/NOTIFICACI-N-A-PROVEEDORES
+LA OFERTA PRESENTADA POR EL PROVEEDOR
+Notas manuscritas: 01/04 - 2112. 2007.
+Aprobado por: Yamel Perez 04000141
+Recibido por: 3491338 5/9/14
+Artículos:
+- 1  S/C NOTA; El material debe venir empacado en carrete de 5 Kg (11,02 Lbs)
+Equipos: P-42-14A, P-41-203A, P-31-5/6B,
+P-58-103F
+P-42-35A
+P-75-101
+P-42-32C
+P-41-102D
+CS-32-1/2/3/101 Y 102
+POR REDUCCION DE COSTOS SE CARGAN EN ELECTRONICO LOS ANEXOS DE LA SOLICITUD DE PEDIDO, EN LA BANDEJA DE SERVICIOS PARA OBJETO.
+NORMAL
+POR REDUCCION DE COSTOS SE CARGAN EN ELECTRONICO LOS ANEXOS DE LA SOLICITUD DE PEDIDO, EN LA BANDEJA DE SERVICIOS PARA OBJETO.
+RENGLON EN CERO EN EL ALMACEN (0)
+NOTA: Compra adicional Para ser utilizado en las bombas 31 serie 5 y 6 y rotores de los molinos A-32, L.R.I
+Precio bruto (precio 2.420,00, total 242.000,00)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.23.pdf","pagina":2,"tipo_documento":"comprobante_pedido","numero_documento":"4500195572","cliente":null,"ano":2014}
+
+### id=29 indice=28
+Archivo: CamScanner 9-11-26 10.23.pdf | Página: 1
+Tipo de documento: comprobante_pedido
+Número: 4500195572
+Fecha: 2014-09-02 | Año: 2014
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: C.V.G. BAUXILUM C.A.
+Vendedor: Confluvensa, S.A | Comprador: C.V.G. BAUXILUM C.A.
+Orden de compra: 10114219 | Entrega: 09/09/2014 | Transporte: —
+Forma de pago: CONTADO CONTRA PRESENTACION DE FACTURA
+Totales: subtotal 0, IVA 0 (?%), total 0 Bs
+Observaciones: Sírvase Suministrar a: Planta Alúmina Bauxilum Zn. Industrial Matanzas
+Moneda Bs.
+Notas manuscritas: Círculo sobre '09/09/2014'; marcas de verificación sobre '100,000 lb'; 'SU-003 (2)' con firma al pie izquierdo; 'Aprobado por: Yamel Pérez [firma] 04 09 2014'; 'Recibido por: Enetomnon [firma] 3491345 5/9/2014'
+Artículos:
+- 100,000 lb  S/C Empaque Cuadr. Fibra Sintet. 5320 - 3/4"
+Fabricante1: Mamusa
+Nombre Eq. Fab.: Synthepak Style Packing
+Núm. Parte: 5320 - 3/4"
+Espesor de la Empacadura:3/4"
+Fabricante2: Garlock
+Nombre Eq. Fab.: Packing
+Fabricante 3 : PACKMASTER 6
+Espesor de la Empacadura:3/4"
+Fabricante4: Gore-Tex
+Nombre Eq. Fab.: Synthepak Style Packing
+Núm. Parte: IGX-2000 - 3/4" (precio 0, total 0)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.23.pdf","pagina":1,"tipo_documento":"comprobante_pedido","numero_documento":"4500195572","cliente":"C.V.G. BAUXILUM C.A.","ano":2014}
+
+### id=30 indice=29
+Archivo: CamScanner 9-11-26 10.23.pdf | Página: 3
+Tipo de documento: comprobante_pedido
+Número: 4500194970
+Fecha: 2014-08-05 | Año: 2014
+Empresa emisora: CONFLUVENSA S.A.
+Cliente: C.V.G. BAUXILUM C.A.
+Vendedor: Confluvensa, S.A. | Comprador: C.V.G. BAUXILUM C.A.
+Orden de compra: sin O/C | Entrega: 15/08/2014 | Transporte: —
+Forma de pago: CONTADO CONTRA PRESENTACION DE FACTURA
+Totales: subtotal 0, IVA 0 (?%), total 0 Bs
+Observaciones: URGENTE
+Moneda Bs.
+Notas manuscritas: Aprobado por: firma Yamel Perez 05082014; Recibido por: firma Ernesto David / Davi DV, C.I. 3437358, 05/08/2014
+Artículos:
+- 100,000 lb  S/C Empaque Cuadr. Fibra Sintet. 5320 - 3/4"
+Fabricante1: Mamusa
+Nombre Eq. Fab.: Synthepak Style Packing
+Núm. Parte: 5320 - 3/4"
+Espesor de la Empacadura:3/4"
+Fabricante2: Garlock
+Nombre Eq. Fab.: Packing
+Fabricante 3 : PACKMASTER 6
+Espesor de la Empacadura:3/4"
+Fabricante4: Gore-Tex
+Nombre Eq. Fab.: Synthepak Style Packing
+Núm. Parte: IGX-2000 - 3/4" (precio 0, total 0)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.23.pdf","pagina":3,"tipo_documento":"comprobante_pedido","numero_documento":"4500194970","cliente":"C.V.G. BAUXILUM C.A.","ano":2014}
+
+### id=31 indice=30
+Archivo: CamScanner 9-11-26 10.28.pdf | Página: 1
+Tipo de documento: comprobante_pedido
+Número: 1451
+Fecha: 2010-11-11 | Año: 2010
+Empresa emisora: CONFLUVENSA (RIF J-29637386-8)
+Cliente: C.V.G. CARBONES DEL ORINOCO, C.A
+Vendedor: RSILVA | Comprador: —
+Orden de compra: 4500168483 | Entrega: — | Transporte: NUESTRO
+Forma de pago: CREDITO 30 DIAS
+Totales: subtotal 21.840,-, IVA 2.620,80 (12%), total 24.460,80 Bs
+Notas manuscritas: Facturado, material no ha sido entregado.
+Artículos:
+- 12 PZA MM-6822-I DISCO DE FRENO MM-6822-I (precio 1.820,-, total 21.840,-)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.28.pdf","pagina":1,"tipo_documento":"comprobante_pedido","numero_documento":"1451","cliente":"C.V.G. CARBONES DEL ORINOCO, C.A","ano":2010}
+
+### id=32 indice=31
+Archivo: CamScanner 9-11-26 10.28.pdf | Página: 2
+Tipo de documento: orden_compra
+Número: 4500168483
+Fecha: 2010-10-08 | Año: 2010
+Empresa emisora: CONFLUVENSA, S.A.
+Cliente: C.V.G. CARBONES DEL ORINOCO C.A. (RIF J-095117790)
+Vendedor: sin vendedor | Comprador: MIGUEL MUJICA
+Orden de compra: 4500168483 | Entrega: 11.10.2010 | Transporte: —
+Forma de pago: no indicada
+Totales: subtotal 21.840,00, IVA 0 (?%), total 21.840,00 Bs.
+Observaciones: EL PROVEEDOR SE COMPROMETE A ENTREGAR LA FACTURA ORIGINAL A LA GERENCIA DE LOGISTICA PARA LOS TRAMITES ADMINISTRATIVOS PARA LA CANCELACION DEL PEDIDO.
+Notas manuscritas: Bray 08/10/2010; Aprobado: GTE Logistica, FRANCISCO GONZALEZ, 8-10-10, 2359; Recibido: RAFAEL SILVA, 08/10/2010
+Artículos:
+- 12 c/u MT-6822 Disco de embrague exterior MT-6822, material 2157 Para embrague de mando neumático. fabricante: MAMUSA (precio 1.820,00, total 21.840,00)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.28.pdf","pagina":2,"tipo_documento":"orden_compra","numero_documento":"4500168483","cliente":"C.V.G. CARBONES DEL ORINOCO C.A.","ano":2010}
+
+### id=33 indice=32
+Archivo: CamScanner 9-11-26 10.28.pdf | Página: 3
+Tipo de documento: cotizacion
+Número: 25-0710
+Fecha: 2010-07-20 | Año: 2010
+Empresa emisora: CONFLUVENSA S.A. / MAMUSA
+Cliente: C.V.G. CARBONORCA
+Vendedor: sin vendedor | Comprador: SR. MIGUEL
+Orden de compra: sin O/C | Entrega: — | Transporte: —
+Forma de pago: no indicada
+Totales: subtotal 0, IVA 0 (?%), total 0 BS
+Observaciones: PRECIO SUGERIDO POR UNIDAD
+Notas manuscritas: 4000102218; 1820,00
+Artículos:
+-   D-6822-1 DISCO DENTADO INDUSTRIAL S/N 4000102218 MATERIAL: 2157 MEDIDAS: DIAM. EXT. 420.68, DIAM. INT. 303.21, ESPESOR 15.2, N° DIENTES: 60 (precio 1.300 BS, total 0)
+--- metadata: {"archivo":"CamScanner 9-11-26 10.28.pdf","pagina":3,"tipo_documento":"cotizacion","numero_documento":"25-0710","cliente":"C.V.G. CARBONORCA","ano":2010}
+
+### id=34 indice=33
+Archivo: Proppants vzla pedidos por despachar 2018.pdf | Página: 1
+Tipo de documento: comprobante_pedido
+Número: 12337
+Fecha: 2018-04-10 | Año: 2018
+Empresa emisora: CONFLUVENSA S.A. (RIF J-29637386-8)
+Cliente: ORINOCO IRON, S.C.S.
+Vendedor: RS / VA | Comprador: —
+Orden de compra: 4550051039 | Entrega: INMEDIATO | Transporte: NUESTRO
+Forma de pago: CARTA
+Totales: subtotal 0, IVA 0 (?%), total 0 Bs
+Artículos:
+- 520 PZA S/C JUNTA ESPIROMETALICA TIPO "CG" MEDIDA 3" x 27/32 x 1/8" 300 LB MAT BS 316 E GRAFITO (precio 285.000,-, total 148.200.000,-)
+- 6 PZA MM 3070 LAMINA EMPACADURA 1/64" TIPO A MM 3070 (precio 11.380.000, total 68.280.000,-)
+- 1 PZA MM 3070 LAMINA MM 3070 1/8" TIPO "A" (precio 77.250.000,-, total 77.250.000,-)
+- 2 ROLLOS MM-122-D CINTA DE AMIANTO MM-122-D 3" x 1/16" x 31 MT (precio 2.100.000, total 4.200.000)
+- 6 LG MM-5925 EMPAQUETADURA MM-5925 3/8" (precio 23.750.000, total 142.500.000,-)
+- 2 LG MM-5925 EMPAQUE TADURA MM-5925 3/8" (precio 23.750.000, total 47.500.000,-)
+--- metadata: {"archivo":"Proppants vzla pedidos por despachar 2018.pdf","pagina":1,"tipo_documento":"comprobante_pedido","numero_documento":"12337","cliente":"ORINOCO IRON, S.C.S.","ano":2018}
+
+### id=35 indice=34
+Archivo: Fibranova pedidos por despachar 2018.pdf | Página: 1
+Tipo de documento: comprobante_pedido
+Número: 12284
+Fecha: 2017-10-23 | Año: 2017
+Empresa emisora: CONFLUVENSA S.A. (RIF J-29637386-8)
+Cliente: FERROATLANTICA DE VENEZUELA (FERROVEN) S.A.
+Vendedor: V21 | Comprador: —
+Orden de compra: 117A0005 | Entrega: INMEDIATA | Transporte: nuestro
+Forma de pago: Contado c/p factura
+Totales: subtotal 8.466.000, IVA 592.620 (7%), total 9.058.620 Bs
+Notas manuscritas: Favor enviar factura para proceso de pago
+Artículos:
+- 1 Rollo S/C Rollo de tela F.V. 1/16 x 40 mt / 1250 FV (precio 8.466.000, total 8.466.000)
+--- metadata: {"archivo":"Fibranova pedidos por despachar 2018.pdf","pagina":1,"tipo_documento":"comprobante_pedido","numero_documento":"12284","cliente":"FERROATLANTICA DE VENEZUELA (FERROVEN) S.A.","ano":2017}
+
+### id=36 indice=0
+Documento digitalizado 1795040230838_Pedidos_Pendientes_por_Despachar.pdf (1 paginas).
+--- metadata: {"archivo":"1795040230838_Pedidos_Pendientes_por_Despachar.pdf","tipo_documento":"ORDEN_PEDIDO","numero_documento":"DOC-36412","pagina":1,"cliente":"FIBRANOVA, C.A.","ano":2018}

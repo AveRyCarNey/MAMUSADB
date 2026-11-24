@@ -1,0 +1,181 @@
+416: // ASISTENTE RAG
+417: // =====================================================================
+418: // Normaliza para que "espirometalica" encuentre "ESPIROMETÇ?LICA".
+419: function normalizarTexto(valor) {
+420:   return String(valor || '')
+421:     .toLowerCase()
+422:     .normalize('NFD')
+423:     .replace(/[Þ?-Öî]/g, '');
+424: }
+425: 
+426: app.post('/api/rag/buscar', async (req, res) => {
+427:   try {
+428:     const { query } = req.body || {};
+429:     if (!query) return res.status(400).json({ success: false, message: 'Query requerida' });
+430: 
+431:     const terminos = normalizarTexto(query)
+432:       .split(/[^a-z0-9]+/)
+433:       .filter((t) => t.length > 2);
+434: 
+435:     const allChunks = db.prepare(`
+436:       SELECT rc.*, t.titulo as tomo_titulo, t.ano as tomo_ano,
+437:              t.nombre_archivo_pdf as nombre_archivo, t.ruta_pdf
+438:       FROM rag_document_chunk rc
+439:       JOIN tomo t ON rc.tomo_id = t.id
+440:     `).all();
+441: 
+442:     // BÇ§squeda hÇðbrida: lÇ¸xica siempre; semÇ­ntica si hay vectores y API disponible.
+443:     let queryVec = null;
+444:     const hayVectores = allChunks.some((c) => c.embedding_vector);
+445:     if (hayVectores && process.env.ENABLE_EMBEDDINGS !== '0') {
+446:       try {
+447:         queryVec = await generarEmbedding(query, 'RETRIEVAL_QUERY');
+448:       } catch (err) {
+449:         console.warn('[RAG] Embedding no disponible, se usa bÇ§squeda lÇ¸xica:', err.message);
+450:       }
+451:     }
+452: 
+453:     const scored = allChunks
+454:       .map((c) => {
+455:         const text = normalizarTexto(c.contenido_texto);
+456:         let lexico = 0;
+457:         terminos.forEach((t) => {
+458:           if (text.includes(t)) lexico += 3;
+459:         });
+460: 
+461:         let semantico = 0;
+462:         if (queryVec && c.embedding_vector) {
+463:           try {
+464:             // Solo la parte positiva del coseno: nunca resta a una coincidencia lÇ¸xica.
+465:             semantico = Math.max(0, similitudCoseno(queryVec, JSON.parse(c.embedding_vector))) * 10;
+466:           } catch {}
+467:         }
+468: 
+469:         return { ...c, lexico, semantico, score: lexico + semantico };
+470:       })
+471:       // Se conserva un acierto lÇ¸xico aunque el vector sea malo, y se exige
+472:       // un mÇðnimo semÇ­ntico para no llenar el top con ruido.
+473:       .filter((c) => c.lexico > 0 || c.semantico >= 3)
+474:       .sort((a, b) => b.score - a.score)
+475:       .slice(0, 5);
+476: 
+477:     // Forma que consume RagModal.jsx: contenido, nombre_archivo, numero_pagina, url_descarga.
+478:     const fuentes_documentos = scored.map((c) => {
+479:       let pagina = null;
+480:       try {
+481:         pagina = JSON.parse(c.metadata_json || '{}').pagina ?? null;
+482:       } catch {}
+483:       return {
+484:         id: c.id,
+485:         tomo_id: c.tomo_id,
+486:         pedido_id: c.pedido_id,
+487:         documento_pedido_id: c.documento_pedido_id,
+488:         tomo_titulo: c.tomo_titulo,
+489:         tomo_ano: c.tomo_ano,
+490:         nombre_archivo: c.nombre_archivo,
+491:         numero_pagina: pagina,
+492:         contenido: c.contenido_texto,
+493:         url_descarga: `/api/tomos/${c.tomo_id}/descargar`,
+494:         preview_url: `/api/tomos/${c.tomo_id}/preview`,
+495:         score: c.score,
+496:       };
+497:     });
+498: 
+499:     let sintesis = '';
+500:     if (fuentes_documentos.length > 0) {
+501:       sintesis =
+502:         `Se encontraron coincidencias verificadas en los Tomos y Expedientes de la Sucursal Guayana:\n\n` +
+503:         fuentes_documentos
+504:           .map(
+505:             (sc) =>
+506:               `ƒ?½ Tomo: "${sc.tomo_titulo || ''}" | Archivo: ${sc.nombre_archivo || 'sin archivo'} | PÇ­g. ${sc.numero_pagina ?? '?'}\n  ${sc.contenido.slice(0, 240)}...`
+507:           )
+508:           .join('\n\n');
+509:     } else {
+510:       sintesis = `No se hallaron coincidencias exactas para "${query}". Intente buscar por Tomo (ej: Pedidos Pendientes por Despachar 2018), Cliente (ej: Orinoco Iron, Bauxilum) o CÇüdigo (ej: MM-11117001300).`;
+511:     }
+512: 
+513:     res.json({
+514:       success: true,
+515:       query,
+516:       respuesta_rag: sintesis,
+517:       fuentes_documentos,
+518:       fuentes: scored.map((c) => ({
+519:         id: c.id,
+520:         tomo_id: c.tomo_id,
+521:         pedido_id: c.pedido_id,
+522:         documento_pedido_id: c.documento_pedido_id,
+523:         tomo_titulo: c.tomo_titulo,
+524:         tomo_ano: c.tomo_ano,
+525:         nombre_archivo: c.nombre_archivo,
+526:         score: c.score,
+527:         lexico: c.lexico,
+528:         semantico: c.semantico,
+529:       })),
+530:       total_fuentes: fuentes_documentos.length,
+531:     });
+532:   } catch (error) {
+533:     res.status(500).json({ success: false, message: error.message, error: error.message });
+534:   }
+535: });
+536: 
+537: app.get('/api/documentos', (req, res) => {
+538:   try {
+539:     const { tomoId, clienteId } = req.query;
+540:     const campos = `id, nombre_archivo_pdf as nombre_archivo, codigo_tomo as archivador_codigo,
+541:                     titulo as archivador_rotulo, estante, nivel, total_paginas, ruta_pdf, drive_file_id`;
+542: 
+543:     let rows;
+544:     if (tomoId) {
+545:       rows = db.prepare(`SELECT ${campos} FROM tomo WHERE id = ?`).all(Number(tomoId));
+546:     } else if (clienteId) {
+547:       rows = db.prepare(`SELECT ${campos} FROM tomo
+548:                          WHERE id IN (SELECT DISTINCT tomo_id FROM pedido WHERE cliente_id = ?)
+549:                          ORDER BY id DESC`).all(Number(clienteId));
+550:     } else {
+551:       rows = db.prepare(`SELECT ${campos} FROM tomo ORDER BY id DESC`).all();
+552:     }
+553: 
+554:     const data = rows.map((r) => {
+555:       const fp = path.isAbsolute(r.ruta_pdf || '')
+556:         ? r.ruta_pdf
+557:         : path.join(__dirname, '..', r.ruta_pdf || '');
+558:       let tamano_bytes = 0;
+559:       let existe_archivo = false;
+560:       try {
+561:         if (r.ruta_pdf && fs.existsSync(fp)) {
+562:           tamano_bytes = fs.statSync(fp).size;
+563:           existe_archivo = true;
+564:         }
+565:       } catch {}
+566:       return {
+567:         ...r,
+568:         tamano_bytes,
+569:         existe_archivo,
+570:         disponible_en_drive: Boolean(r.drive_file_id),
+571:       };
+572:     });
+573: 
+574:     res.json({ success: true, data });
+575:   } catch (e) {
+576:     res.status(500).json({ success: false, error: e.message });
+577:   }
+578: });
+579: app.get("/api/documentos/:id/preview", async (req, res) => { try { await servirPdfTomo(req, res, false); } catch (e) { res.status(500).json({ success: false, error: e.message }); } });
+580: app.get("/api/documentos/:id/descargar", async (req, res) => { try { await servirPdfTomo(req, res, true); } catch (e) { res.status(500).json({ success: false, error: e.message }); } });
+581: // Fallback SPA
+582: app.use((req, res, next) => {
+583:   if (req.method !== 'GET' || req.path.startsWith('/api') || req.path.startsWith('/archivos')) {
+584:     return next();
+585:   }
+586:   const indexPath = path.join(__dirname, '..', 'frontend', 'dist', 'index.html');
+587:   if (fs.existsSync(indexPath)) {
+588:     return res.sendFile(indexPath);
+589:   }
+590:   next();
+591: });
+592: 
+593: app.listen(PORT, () => {
+594:   console.log(`[API] Servidor MAMUSA Guayana activo en http://localhost:${PORT}`);
+595: });
+596: 
