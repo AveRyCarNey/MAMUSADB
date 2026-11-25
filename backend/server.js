@@ -13,17 +13,23 @@ const {
   descargarStreamDesdeDrive,
   respaldarBaseDatosEnDrive,
 } = require('./services/googleDriveService');
-const { buscarLexical, explicarBusquedaLexical } = require('./services/searchLexical');
+const {
+  CHUNKS_TABLE,
+  FTS_TABLE,
+  asegurarIndicesLexicos,
+  buscarLexico,
+  construirMatch,
+} = require('./services/busquedaLexica');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
 const DB_FILE_PATH = path.join(__dirname, 'mamusa_guayana.db');
 const DOCS_DIR = path.join(__dirname, '..', 'DOCUMENTOS');
 
-// Índice léxico FTS5 que usa /api/rag/buscar. Se puede cambiar por variable
-// de entorno sin tocar código, y sirve para evaluar el índice con una copia.
-const TABLA_CHUNKS = process.env.RAG_TABLA_CHUNKS || 'rag_document_chunk';
-const TABLA_FTS_LEXICO = process.env.RAG_TABLA_FTS || 'rag_document_chunk_fts';
+// El índice léxico FTS5 (tabla virtual, triggers y reindexación automática) y
+// la búsqueda viven en services/busquedaLexica.js. server.js solo lo asegura
+// y da forma a la respuesta de /api/rag/buscar.
+const TABLA_CHUNKS = CHUNKS_TABLE;
 const UPLOADS_DIR = path.join(DOCS_DIR, 'uploads');
 
 if (!fs.existsSync(UPLOADS_DIR)) {
@@ -427,253 +433,29 @@ app.get('/api/ocr/historial', (req, res) => {
 //     completa ("32 pulgadas") puntúa por encima de los términos sueltos.
 //   * No se leen los 1.695 chunks en memoria en cada petición.
 //
-// El ranking lo decide el SQL. JavaScript solo normaliza la consulta, arma la
-// cadena MATCH y da forma a la respuesta.
-
-/** Pesos bm25 por columna indexada (contenido manda; metadata casi ni suma). */
-const PESOS_BM25_LEXICO = [1.0, 0.15];
-/** Columnas indexadas: deben llamarse igual que en la tabla de contenido. */
-const COLUMNAS_FTS_LEXICO = ['contenido_texto', 'metadata_json'];
-/** Triggers de sincronización (insert / delete / update). */
-const TRIGGERS_LEXICO = ['rag_lex_ai', 'rag_lex_ad', 'rag_lex_au'];
+// El ranking lo decide el SQL (services/busquedaLexica.js); server.js solo
+// asegura el índice, hidrata los hits con su Tomo y da forma a la respuesta.
 
 /** Máximo de fragmentos que devuelve /api/rag/buscar. */
 const LIMITE_FUENTES_RAG = Number(process.env.RAG_LIMITE_FUENTES || 5);
 
+/** Evita revalidar el índice en cada petición dentro del mismo proceso. */
 let indiceLexicoVerificado = false;
 
-function tablaExisteEnBase(nombre) {
-  return Boolean(
-    db
-      .prepare(
-        "SELECT 1 FROM sqlite_master WHERE type IN ('table','view') AND name = ? LIMIT 1"
-      )
-      .get(nombre)
-  );
-}
-
-function definicionTablaBase(nombre) {
-  const fila = db
-    .prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name = ?")
-    .get(nombre);
-  return fila ? String(fila.sql ?? '') : '';
+/** Asegura el índice FTS5 (idempotente) una sola vez por proceso. */
+function asegurarIndiceLexico({ forzar = false, silencioso = true } = {}) {
+  const estado = asegurarIndicesLexicos(db, { forzar, silencioso });
+  indiceLexicoVerificado = Boolean(estado.listo);
+  return estado;
 }
 
 /**
- * Normaliza la CONSULTA al mismo alfabeto que produce el tokenizer FTS5:
- * minúsculas, sin acentos y con los símbolos como separadores de término.
- * No descarta términos cortos: "32", "mm" o "rfi" son buscables.
+ * Hidrata los hits léxicos (rowid + score) con la fila del chunk y su Tomo.
+ * Conserva el orden de relevancia que devolvió FTS5.
  */
-function terminosDeConsulta(texto) {
-  return String(texto ?? '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .split(' ')
-    .map((t) => t.trim())
-    .filter(Boolean);
-}
-
-function escaparTerminoFTS(termino) {
-  return `"${String(termino).replace(/"/g, '""')}"`;
-}
-
-/**
- * Cadena MATCH para FTS5 a partir de texto libre.
- *   frase completa (precisión) OR todos los términos AND (cobertura)
- *   OR cualquier término (último recurso de recall)
- * El comodín `*` solo puede ir al FINAL del término, por eso la búsqueda usa
- * dos pasadas: prefijo primero, coincidencia exacta después.
- */
-function construirMatchFTS(terminos, { prefijo = true, columna = null } = {}) {
-  if (!terminos.length) return '';
-  const pref = columna ? `${columna} : ` : '';
-  const literal = (t) => `${pref}${escaparTerminoFTS(t)}${prefijo ? '*' : ''}`;
-  if (terminos.length === 1) return literal(terminos[0]);
-  const frase = `${pref}${escaparTerminoFTS(terminos.join(' '))}${prefijo ? '*' : ''}`;
-  const y = terminos.map(literal);
-  return `${frase} OR (${y.join(' AND ')}) OR (${y.join(' OR ')})`;
-}
-
-/** La versión anterior usaba columnas inventadas y ya no es utilizable. */
-function indiceLexicoObsoleto() {
-  const sql = definicionTablaBase(TABLA_FTS_LEXICO).toLowerCase();
-  if (!sql) return false;
-  const apuntaAChunks = sql.includes(`content='${TABLA_CHUNKS}'`);
-  const columnasOk = COLUMNAS_FTS_LEXICO.every((c) =>
-    new RegExp(`(^|\\s)${c}[\\s,)]`, 'i').test(definicionTablaBase(TABLA_FTS_LEXICO))
-  );
-  return !apuntaAChunks || !columnasOk;
-}
-
-function crearIndiceLexico() {
-  db.exec(`
-    CREATE VIRTUAL TABLE ${TABLA_FTS_LEXICO} USING fts5(
-      ${COLUMNAS_FTS_LEXICO.join(', ')},
-      content='${TABLA_CHUNKS}',
-      content_rowid='id',
-      tokenize='unicode61 remove_diacritics 2'
-    )
-  `);
-}
-
-/**
- * Triggers en SQL puro. No usan funciones registradas desde JS: una función
- * SQL es por conexión, y cualquier otro proceso que escriba la base (el script
- * de digitalización, una restauración) dejaría el índice desincronizado.
- */
-function crearTriggersLexicos() {
-  const cols = COLUMNAS_FTS_LEXICO.join(', ');
-  const nuevos = COLUMNAS_FTS_LEXICO.map((c) => `IFNULL(new.${c}, '')`).join(', ');
-  const viejos = COLUMNAS_FTS_LEXICO.map((c) => `IFNULL(old.${c}, '')`).join(', ');
-
-  db.exec(`
-    DROP TRIGGER IF EXISTS ${TRIGGERS_LEXICO[0]};
-    DROP TRIGGER IF EXISTS ${TRIGGERS_LEXICO[1]};
-    DROP TRIGGER IF EXISTS ${TRIGGERS_LEXICO[2]};
-
-    CREATE TRIGGER ${TRIGGERS_LEXICO[0]} AFTER INSERT ON ${TABLA_CHUNKS} BEGIN
-      INSERT INTO ${TABLA_FTS_LEXICO}(rowid, ${cols}) VALUES (new.id, ${nuevos});
-    END;
-
-    CREATE TRIGGER ${TRIGGERS_LEXICO[1]} AFTER DELETE ON ${TABLA_CHUNKS} BEGIN
-      INSERT INTO ${TABLA_FTS_LEXICO}(${TABLA_FTS_LEXICO}, rowid, ${cols})
-      VALUES ('delete', old.id, ${viejos});
-    END;
-
-    CREATE TRIGGER ${TRIGGERS_LEXICO[2]} AFTER UPDATE OF ${cols} ON ${TABLA_CHUNKS} BEGIN
-      INSERT INTO ${TABLA_FTS_LEXICO}(${TABLA_FTS_LEXICO}, rowid, ${cols})
-      VALUES ('delete', old.id, ${viejos});
-      INSERT INTO ${TABLA_FTS_LEXICO}(rowid, ${cols}) VALUES (new.id, ${nuevos});
-    END;
-  `);
-}
-
-function reindexarIndiceLexico() {
-  db.prepare(`INSERT INTO ${TABLA_FTS_LEXICO}(${TABLA_FTS_LEXICO}) VALUES('rebuild')`).run();
-}
-
-/**
- * En una FTS5 de contenido externo, `COUNT(*) FROM <fts>` lee la TABLA DE
- * CONTENIDO, no el índice: sigue dando el número correcto aunque el índice esté
- * vacío. La sombra `<fts>_docsize` sí conserva el recuento real del índice, así
- * que contrastarla con la base es la señal fiable de que hay que reindexar.
- */
-function estadoIndiceLexico() {
-  const filasBase = db.prepare(`SELECT COUNT(*) AS c FROM ${TABLA_CHUNKS}`).get().c;
-  let filasIndexadas = -1;
-  try {
-    filasIndexadas = db.prepare(`SELECT COUNT(*) AS c FROM ${TABLA_FTS_LEXICO}_docsize`).get().c;
-  } catch {}
-  return { filasBase, filasIndexadas, desincronizado: filasIndexadas !== filasBase };
-}
-
-/**
- * Deja listo el índice léxico: crea la virtual y los triggers que falten,
- * migra definiciones obsoletas y reconstruye cuando el índice no cubre la
- * tabla (por ejemplo tras una importación que no pasó por los triggers).
- * Idempotente: se llama en el arranque y una sola vez por proceso en la busca.
- */
-function garantizarIndiceLexico({ forzar = false, silencioso = true } = {}) {
-  if (!tablaExisteEnBase(TABLA_CHUNKS)) {
-    return { listo: false, motivo: `no existe la tabla ${TABLA_CHUNKS}` };
-  }
-  if (forzar || !tablaExisteEnBase(TABLA_FTS_LEXICO) || indiceLexicoObsoleto()) {
-    db.exec(`DROP TABLE IF EXISTS ${TABLA_FTS_LEXICO}`);
-    crearIndiceLexico();
-  }
-  crearTriggersLexicos();
-
-  let estado = estadoIndiceLexico();
-  let reconstruido = false;
-  if (forzar || estado.desincronizado) {
-    reindexarIndiceLexico();
-    estado = estadoIndiceLexico();
-    reconstruido = true;
-  }
-
-  indiceLexicoVerificado = true;
-  if (!silencioso) {
-    console.log(
-      `[FTS] ${TABLA_FTS_LEXICO}: ${estado.filasIndexadas}/${estado.filasBase} chunks indexados` +
-        `${reconstruido ? ' (reconstruido)' : ''}`
-    );
-  }
-  return { listo: true, ...estado, reconstruido };
-}
-
-/** bm25() devuelve negativos y MÁS NEGATIVO = MEJOR; se normaliza a 0..1. */
-function scoreLexico(bm25Crudo, mejorCrudo) {
-  const propio = Math.abs(Number(bm25Crudo) || 0);
-  const mejor = Math.abs(Number(mejorCrudo) || 0) || 1;
-  return 1 / (1 + propio / mejor);
-}
-
-/**
- * Búsqueda léxica de un fragmento (chunk) por texto. Devuelve los chunks ya
- * unidos a su Tomo, ordenados por bm25.
- *
- * Alcance en dos niveles para no perder recall ni llenarse de ruido:
- *   1) solo `contenido_texto` (las claves del JSON no contaminan el top)
- *   2) si no llena el cupo, la fila completa (incluye `metadata_json`, donde
- *      viven cliente, ano, pagina y códigos de pedido)
- */
-function buscarChunksPorTexto(consulta, limite = LIMITE_FUENTES_RAG) {
-  const terminos = terminosDeConsulta(consulta);
-  const intentos = [];
-  if (!terminos.length) {
-    return { chunks: [], terminos, intentos, motivo: 'la consulta no aporta términos buscables' };
-  }
-
-  const tope = Math.max(1, Number(limite) || LIMITE_FUENTES_RAG);
-  const mejores = new Map();
-
-  const columnasPorAlcance = [
-    ['contenido_texto', 'contenido'],
-    [null, 'fila_completa'],
-  ];
-  const estrategias = [
-    [true, 'prefijo'],
-    [false, 'exacto'],
-  ];
-
-  for (const [prefijo, etiqueta] of estrategias) {
-    for (const [columna, alcance] of columnasPorAlcance) {
-      if (mejores.size >= tope && alcance === 'contenido') continue;
-      const match = construirMatchFTS(terminos, { prefijo, columna });
-      if (!match) continue;
-
-      let filas;
-      try {
-        filas = db
-          .prepare(
-            `SELECT rowid, bm25(${TABLA_FTS_LEXICO}, ${PESOS_BM25_LEXICO.join(', ')}) AS bm25
-               FROM ${TABLA_FTS_LEXICO}
-              WHERE ${TABLA_FTS_LEXICO} MATCH ?
-              ORDER BY bm25 ASC
-              LIMIT ?`
-          )
-          .all(match, tope);
-        intentos.push({ etapa: `${etiqueta}:${alcance}`, match, filas: filas.length });
-      } catch (error) {
-        intentos.push({ etapa: `${etiqueta}:${alcance}`, match, error: error.message });
-        continue;
-      }
-
-      for (const f of filas) {
-        const id = Number(f.rowid);
-        const previo = mejores.get(id);
-        // bm25 más negativo es mejor: conserva la marca más fuerte.
-        if (!previo || f.bm25 < previo.bm25) mejores.set(id, { id, bm25: f.bm25, alcance });
-      }
-    }
-  }
-
-  const ordenados = [...mejores.values()].sort((a, b) => a.bm25 - b.bm25).slice(0, tope);
-  if (!ordenados.length) return { chunks: [], terminos, intentos, motivo: 'sin coincidencias' };
-
-  const ids = ordenados.map((h) => h.id);
+function hidratarChunks(hits) {
+  if (!hits.length) return [];
+  const ids = hits.map((h) => h.id);
   const marcadores = ids.map(() => '?').join(', ');
   const filas = db
     .prepare(
@@ -688,21 +470,19 @@ function buscarChunksPorTexto(consulta, limite = LIMITE_FUENTES_RAG) {
     .all(...ids);
 
   const porId = new Map(filas.map((f) => [Number(f.id), f]));
-  const mejorCrudo = ordenados[0].bm25;
-  const chunks = ordenados
+  return hits
     .map((h) => {
       const fila = porId.get(h.id);
       if (!fila) return null;
       return {
         ...fila,
-        bm25: h.bm25,
-        alcance: h.alcance,
-        score: scoreLexico(h.bm25, mejorCrudo),
+        bm25: h.bm25Crudo,
+        score: h.scoreLexico,
+        alcance: h.columna,
+        snippet: h.snippet,
       };
     })
     .filter(Boolean);
-
-  return { chunks, terminos, intentos, motivo: '' };
 }
 
 app.post('/api/rag/buscar', async (req, res) => {
@@ -710,9 +490,14 @@ app.post('/api/rag/buscar', async (req, res) => {
     const { query } = req.body || {};
     if (!query) return res.status(400).json({ success: false, message: 'Query requerida' });
 
-    if (!indiceLexicoVerificado) garantizarIndiceLexico();
+    if (!indiceLexicoVerificado) asegurarIndiceLexico();
 
-    const { chunks, terminos, intentos, motivo } = buscarChunksPorTexto(query, LIMITE_FUENTES_RAG);
+    const { disponible, hits, terminos, motivo } = buscarLexico(db, query, {
+      limite: LIMITE_FUENTES_RAG,
+      alcance: 'auto',
+      snippet: false,
+    });
+    const chunks = hidratarChunks(hits);
 
     // Forma que consume RagModal.jsx: contenido, nombre_archivo, numero_pagina, url_descarga.
     const fuentes_documentos = chunks.map((c) => {
@@ -770,10 +555,10 @@ app.post('/api/rag/buscar', async (req, res) => {
       total_fuentes: fuentes_documentos.length,
       busqueda: {
         motor: 'fts5',
-        tabla: TABLA_FTS_LEXICO,
+        tabla: FTS_TABLE,
+        disponible,
         terminos,
-        motivo,
-        intentos,
+        motivo: motivo || (chunks.length ? '' : 'sin coincidencias'),
       },
     });
   } catch (error) {
@@ -784,19 +569,22 @@ app.post('/api/rag/buscar', async (req, res) => {
 /** Diagnóstico del índice y de la MATCH que arma cada consulta. */
 app.get('/api/rag/lexico/diagnostico', (req, res) => {
   try {
-    const estado = garantizarIndiceLexico({ forzar: req.query.rebuild === '1' });
+    const estado = asegurarIndiceLexico({ forzar: req.query.rebuild === '1' });
     const query = String(req.query.query ?? '');
-    const terminos = terminosDeConsulta(query);
-    const resultado = query ? buscarChunksPorTexto(query, Number(req.query.limite) || 10) : null;
+    const prefijo = construirMatch(query, { prefijo: true });
+    const exacta = construirMatch(query, { prefijo: false });
+    const resultado = query
+      ? buscarLexico(db, query, { limite: Number(req.query.limite) || 10, snippet: false })
+      : null;
     res.json({
       success: true,
-      indice: { tabla: TABLA_FTS_LEXICO, base: TABLA_CHUNKS, ...estado },
+      indice: { tabla: FTS_TABLE, base: TABLA_CHUNKS, ...estado },
       consulta: query,
-      terminos,
-      match_prefijo: construirMatchFTS(terminos, { prefijo: true }),
-      match_exacta: construirMatchFTS(terminos, { prefijo: false }),
+      terminos: prefijo.terminos,
+      match_prefijo: prefijo.match,
+      match_exacta: exacta.match,
       coincidencias: resultado
-        ? resultado.chunks.map((c) => ({
+        ? hidratarChunks(resultado.hits).map((c) => ({
             id: c.id,
             tomo_id: c.tomo_id,
             tomo_titulo: c.tomo_titulo,
@@ -806,7 +594,7 @@ app.get('/api/rag/lexico/diagnostico', (req, res) => {
             alcance: c.alcance,
           }))
         : null,
-      intentos: resultado ? resultado.intentos : [],
+      motivo: resultado ? resultado.motivo || '' : '',
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message, error: error.message });
@@ -816,7 +604,10 @@ app.get('/api/rag/lexico/diagnostico', (req, res) => {
 /** Tras digitalizar chunks nuevos fuera de esta conexión, reindexa el léxico. */
 app.post('/api/rag/lexico/reindexar', (req, res) => {
   try {
-    res.json({ success: true, indice: garantizarIndiceLexico({ forzar: true, silencioso: false }) });
+    res.json({
+      success: true,
+      indice: asegurarIndiceLexico({ forzar: true, silencioso: false }),
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message, error: error.message });
   }
