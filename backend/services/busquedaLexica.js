@@ -324,12 +324,16 @@ function asegurarIndicesLexicos(db, { forzar = false, silencioso = false } = {})
  *
  * Versión anterior: `1 / (1 + |crude|/10)` invertía el ranking, colocando
  * primeras las peores coincidencias.
+ *
+ * Normalizado contra el mejor hit de la tanda, `|crude| / (|crude| + |mejor|)`
+ * deja el top en ~0.5 y decrece hacia 0 para los peores, de modo que el orden
+ * de scoreLexico coincide con el de bm25 (ascendente en crudo).
  */
 function crudeToScore(crude, mejorCrudo = -1) {
   const propio = Math.abs(Number(crude) || 0);
   const mejor = Math.abs(Number(mejorCrudo) || 0) || 1;
-  // 0 -> 1, -30 -> 0.5, -60 -> 0.25
-  return 1 / (1 + propio / mejor);
+  if (propio === 0) return 1;
+  return propio / (propio + mejor);
 }
 
 function pesosBM25() {
