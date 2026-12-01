@@ -26,3 +26,22 @@ DOCUMENTOS/uploads/
 Thumbs.db
 .vscode/
 .idea/
+
+# Datos y binarios del archivo de la empresa (respaldo fuera de Git)
+DOCUMENTOS/*
+lista_mamusa.txt
+WhatsApp Image *.jpeg
+
+# Bases de prueba y respaldos locales
+backend/_*.db
+backend/*.db.backup.tmp
+*_BACKUP_*.docx
+*_BACKUP_*.pdf
+
+# Artefactos de diagnóstico y respaldos locales
+backend/*.bak
+backend/*.bak_*
+backend/_*.txt
+backend/rag[0-9].json
+backend/tmp_*
+frontend/src/components/*.bak

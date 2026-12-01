@@ -208,7 +208,7 @@ export default function RagModal({ isOpen, onClose }) {
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <FileText size={16} color="#dc2626" />
                             <span style={{ fontWeight: '700', fontSize: '12px', color: '#1e293b' }}>
-                              {fuente.nombre_archivo} — Página {fuente.numero_pagina}
+                              {fuente.nombre_archivo} — Página {fuente.numero_pagina ?? '—'}
                             </span>
                           </div>
                           <div style={{ display: 'flex', gap: '8px' }}>

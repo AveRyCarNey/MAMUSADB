@@ -229,6 +229,7 @@ export default function PedidosModulo() {
                 <ComprobantePedidoView
                   comprobante={comprobantePrincipal}
                   items={pedidoDetalle.items}
+                  alicuotaIva={pedidoDetalle.pedido.alicuota_iva}
                 />
               </div>
             )}

@@ -1,4 +1,4 @@
-const { DatabaseSync } = require('node:sqlite');
+﻿const { DatabaseSync } = require('node:sqlite');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -11,6 +11,8 @@ const db = new DatabaseSync(DB_PATH);
 function initDatabase() {
   const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf-8');
   db.exec(schemaSql);
+  try { db.exec('ALTER TABLE tomo ADD COLUMN drive_file_id TEXT;'); } catch {}
+  try { db.exec('ALTER TABLE tomo ADD COLUMN sincronizado_drive INTEGER DEFAULT 0;'); } catch {}
 
   const check = db.prepare("SELECT COUNT(*) as cnt FROM tomo").get();
   if (check.cnt > 0) return;
@@ -236,6 +238,106 @@ function seedResto(insPed, insDoc, insIt, c) {
   insIt.run(pFib, dFib, 1, '66828043', 'MANGA FILTRANTE DE Ø 160 MM X 1850 MM MATERIAL: PE/PE 531', 12, 'UND', 142, 0, 142, 1704, 2018);
 }
 
+/**
+ * Indexa en rag_document_chunk los documentos ya cargados en la base.
+ * Se ejecuta solo si la tabla está vacía, para que el asistente RAG
+ * funcione desde el primer arranque sin esperar a nuevas digitalizaciones.
+ */
+function sembrarChunksRag() {
+  const yaHay = db.prepare('SELECT COUNT(*) as cnt FROM rag_document_chunk').get();
+  if (yaHay.cnt > 0) return;
+
+  const docs = db.prepare(`
+    SELECT dp.id, dp.pedido_id, dp.tipo_documento, dp.numero_documento,
+           dp.fecha_emision, dp.texto_ocr_completo, dp.notas_manuscritas,
+           dp.subtotal, dp.iva, dp.total, dp.forma_pago, dp.orden_compra_ref,
+           dp.cliente_nombre, dp.vendedor_nombre,
+           p.tomo_id, p.ano, p.vendedor, p.orden_compra_cliente,
+           c.nombre_normalizado as cliente, c.rif as cliente_rif
+    FROM documento_pedido dp
+    JOIN pedido p ON dp.pedido_id = p.id
+    JOIN cliente c ON p.cliente_id = c.id
+  `).all();
+
+  const itemsPorPedido = db.prepare(`
+    SELECT codigo_mamusa, descripcion, cantidad, unidad, precio_unitario, total_linea
+    FROM pedido_item WHERE pedido_id = ? ORDER BY numero_linea, id
+  `);
+
+  const insert = db.prepare(`
+    INSERT INTO rag_document_chunk
+      (tomo_id, pedido_id, documento_pedido_id, indice_chunk, contenido_texto, metadata_json)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+
+  let indice = 0;
+  for (const d of docs) {
+    const items = itemsPorPedido.all(d.pedido_id);
+    const lineasItems = items
+      .map(
+        (it) =>
+          `- ${it.cantidad} ${it.unidad} ${it.codigo_mamusa || 'S/C'} ${it.descripcion} (precio ${it.precio_unitario || 0}, total ${it.total_linea || 0})`
+      )
+      .join('\n');
+
+    const texto = [
+      `Tipo de documento: ${d.tipo_documento}`,
+      `Número: ${d.numero_documento || 'sin número'}`,
+      `Fecha: ${d.fecha_emision || 'sin fecha'} | Año: ${d.ano}`,
+      `Cliente: ${d.cliente || d.cliente_nombre || 'sin cliente'}${d.cliente_rif ? ` (RIF ${d.cliente_rif})` : ''}`,
+      `Vendedor: ${d.vendedor_nombre || d.vendedor || 'sin vendedor'}`,
+      `Orden de compra: ${d.orden_compra_ref || d.orden_compra_cliente || 'sin O/C'}`,
+      `Forma de pago: ${d.forma_pago || 'no indicada'}`,
+      `Totales: subtotal ${d.subtotal ?? 0}, IVA ${d.iva ?? 0}, total ${d.total ?? 0}`,
+      d.texto_ocr_completo ? `Texto del documento: ${d.texto_ocr_completo}` : '',
+      d.notas_manuscritas ? `Notas manuscritas: ${d.notas_manuscritas}` : '',
+      lineasItems ? `Artículos:\n${lineasItems}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    insert.run(
+      d.tomo_id,
+      d.pedido_id,
+      d.id,
+      indice++,
+      texto,
+      JSON.stringify({
+        tipo_documento: d.tipo_documento,
+        numero_documento: d.numero_documento,
+        cliente: d.cliente,
+        ano: d.ano,
+        pagina: null,
+      })
+    );
+  }
+
+  if (docs.length) {
+    console.log(`[RAG] ${docs.length} fragmentos indexados desde los documentos existentes.`);
+  }
+}
+
+/**
+ * Clientes base que deben existir aunque la base ya estuviera sembrada.
+ * Se ejecuta en cada arranque y solo inserta lo que falte.
+ */
+function asegurarClientesBase() {
+  const carbonorca = db
+    .prepare("SELECT id FROM cliente WHERE codigo_cliente = '101420' OR alias_pestana = 'CARBONORCA'")
+    .get();
+  if (!carbonorca) {
+    db.prepare(
+      `INSERT INTO cliente (codigo_cliente, rif, nombre_normalizado, alias_pestana, sector_industrial, direccion_fiscal, contacto)
+       VALUES ('101420', 'J-095117790', 'C.V.G. CARBONES DEL ORINOCO, C.A. (CARBONORCA)',
+               'CARBONORCA', 'Carbón y Coque', 'Zona Industrial Matanzas, Puerto Ordaz', 'Compras Carbonorca')`
+    ).run();
+    console.log('[DB] Cliente base CARBONORCA creado.');
+  }
+}
+
 initDatabase();
+asegurarClientesBase();
+sembrarChunksRag();
 
 module.exports = db;
+

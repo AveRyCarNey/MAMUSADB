@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { UploadCloud, FileText, CheckCircle2, ScanLine, Table, Clock, AlertCircle } from 'lucide-react';
 
 export default function DigitalizarOcrModulo() {
-  const [archivo, setArchivo] = useState(null);
+  const [archivos, setArchivos] = useState([]);
   const [tomoTitulo, setTomoTitulo] = useState('Pedidos Pendientes por Despachar');
   const [tomoAno, setTomoAno] = useState('2018');
-  const [clienteNombre, setClienteNombre] = useState('BRIQUETERA DEL ORINOCO (ORINOCO IRON)');
+  const [clienteNombre, setClienteNombre] = useState('');
   const [procesando, setProcesando] = useState(false);
   const [resultadoOcr, setResultadoOcr] = useState(null);
   const [historialOcr, setHistorialOcr] = useState([]);
@@ -26,13 +26,13 @@ export default function DigitalizarOcrModulo() {
 
   const handleSubirYOcr = async (e) => {
     e.preventDefault();
-    if (!archivo) {
+    if (!archivos.length) {
       alert('Por favor seleccione un archivo PDF o imagen escaneada');
       return;
     }
 
     const formData = new FormData();
-    formData.append('archivo', archivo);
+    archivos.forEach(f => formData.append('archivos', f));
     formData.append('tomoTitulo', tomoTitulo);
     formData.append('tomoAno', tomoAno);
     formData.append('clienteNombre', clienteNombre);
@@ -46,7 +46,7 @@ export default function DigitalizarOcrModulo() {
       const data = await res.json();
       if (data.success) {
         setResultadoOcr(data.data);
-        setArchivo(null);
+        setArchivos([]);
         cargarHistorial();
       } else {
         alert('Error: ' + data.message);
@@ -112,7 +112,7 @@ export default function DigitalizarOcrModulo() {
                   type="text"
                   value={clienteNombre}
                   onChange={(e) => setClienteNombre(e.target.value)}
-                  placeholder="Orinoco Iron, Ferrominera, Bauxilum..."
+                  placeholder="Auto-detectar de la foto o escribir (ej. VENALUM, SIDOR)..."
                   style={{ width: '100%', padding: '7px 10px', fontSize: '12px', border: '1px solid #cbd5e1', borderRadius: '4px', boxSizing: 'border-box' }}
                   required
                 />
@@ -125,13 +125,13 @@ export default function DigitalizarOcrModulo() {
                 type="file"
                 id="file-upload"
                 accept=".pdf,image/*"
-                onChange={(e) => setArchivo(e.target.files[0])}
+                multiple onChange={(e) => setArchivos(Array.from(e.target.files || []))}
                 style={{ display: 'none' }}
               />
               <label htmlFor="file-upload" style={{ cursor: 'pointer' }}>
                 <UploadCloud size={32} color="#64748b" style={{ margin: '0 auto 6px auto' }} />
                 <div style={{ fontSize: '12px', fontWeight: '600', color: '#1e293b' }}>
-                  {archivo ? archivo.name : 'Haz clic o arrastra un PDF / Escaneo aquí'}
+                  {archivos.length ? archivos.length + ' archivo(s): ' + archivos.map(f => f.name).join(', ') : 'Haz clic o arrastra un PDF / Escaneo aquí'}
                 </div>
                 <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
                   Detecta caracteres, tablas de items y notas manuscritas
@@ -192,7 +192,7 @@ export default function DigitalizarOcrModulo() {
                     </tr>
                   </thead>
                   <tbody>
-                    {resultadoOcr.articulos.map((art, idx) => (
+                    {(resultadoOcr.articulos || resultadoOcr.comprobante_detalle?.items || []).map((art, idx) => (
                       <tr key={idx}>
                         <td style={{ padding: '6px', border: '1px solid #e2e8f0', fontFamily: 'monospace', fontWeight: '700' }}>{art.cod}</td>
                         <td style={{ padding: '6px', border: '1px solid #e2e8f0' }}>{art.desc}</td>
@@ -266,4 +266,7 @@ export default function DigitalizarOcrModulo() {
     </div>
   );
 }
+
+
+
 

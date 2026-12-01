@@ -1,10 +1,38 @@
 import React from 'react';
 
-export default function ComprobantePedidoView({ comprobante, items = [] }) {
+export default function ComprobantePedidoView({ comprobante, items = [], alicuotaIva }) {
   if (!comprobante) return null;
 
   // Renglones de la tabla (1 al 19 para calcar el formato pre-impreso)
   const lineasTotales = Array.from({ length: 14 }, (_, i) => i + 1);
+
+  // Si el documento no trae totales de cabecera, se derivan de los renglones.
+  const sumaItems = items.reduce((acc, it) => {
+    const totalLinea = Number(it.total_linea);
+    if (Number.isFinite(totalLinea) && totalLinea !== 0) return acc + totalLinea;
+    const neto = Number(it.neto);
+    if (Number.isFinite(neto) && neto !== 0) return acc + neto;
+    return acc + (Number(it.precio_unitario) || 0) * (Number(it.cantidad) || 1);
+  }, 0);
+
+  const subtotalDoc = Number(comprobante.subtotal);
+  const subtotal = Number.isFinite(subtotalDoc) && subtotalDoc !== 0 ? subtotalDoc : sumaItems;
+
+  const ivaDoc = Number(comprobante.iva);
+  const iva = Number.isFinite(ivaDoc) ? ivaDoc : 0;
+
+  const totalDoc = Number(comprobante.total);
+  const total = Number.isFinite(totalDoc) && totalDoc !== 0 ? totalDoc : subtotal + iva;
+
+  const alicuota = Number(alicuotaIva) || 12;
+
+  // Muestra "—" en lugar de inventar datos que el documento no trae.
+  const texto = (valor) => {
+    if (valor === null || valor === undefined) return '—';
+    const s = String(valor).trim();
+    return s ? s : '—';
+  };
+  const numero = (valor) => (Number.isFinite(Number(valor)) ? Number(valor).toLocaleString('es-VE') : '—');
 
   // Mapear items por numero_linea
   const itemsMap = new Map();
@@ -31,11 +59,11 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
         {/* Logo Confluvensa */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ border: '2px solid #dc2626', borderRadius: '4px', padding: '4px 8px', textAlign: 'center', background: '#fff' }}>
-            <div style={{ fontSize: '18px', fontWeight: '900', color: '#dc2626', letterSpacing: '-0.5px' }}>
-              CONFLUVENSA S.A.
+            <div style={{ fontSize: '15px', fontWeight: '900', color: '#dc2626', letterSpacing: '-0.5px' }}>
+              {texto(comprobante.empresa_emisora)}
             </div>
             <div style={{ fontSize: '8px', color: '#1e3a8a', fontWeight: 'bold' }}>
-              RIF: {comprobante.rif_emisor || 'J-29637386-8'}
+              RIF: {texto(comprobante.rif_emisor)}
             </div>
           </div>
           <div style={{ fontSize: '10px', color: '#475569', lineHeight: '1.2' }}>
@@ -52,7 +80,7 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: '6px', marginTop: '2px' }}>
             <span style={{ fontSize: '14px', fontWeight: 'bold', color: '#dc2626' }}>№</span>
             <span style={{ fontSize: '20px', fontWeight: '900', color: '#dc2626', fontFamily: 'monospace' }}>
-              {comprobante.numero_documento || '8693'}
+              {texto(comprobante.numero_documento)}
             </span>
           </div>
         </div>
@@ -62,13 +90,13 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
           <div>
             <span style={{ fontWeight: 'bold' }}>Fecha: </span>
             <span style={{ borderBottom: '1px solid #000', padding: '0 12px', fontWeight: 'bold', color: '#1e3a8a' }}>
-              {comprobante.fecha_emision || '28/06/2014'}
+              {texto(comprobante.fecha_emision)}
             </span>
           </div>
           <div style={{ marginTop: '6px' }}>
             <span style={{ fontWeight: 'bold' }}>Vendedor: </span>
             <span style={{ borderBottom: '1px solid #000', padding: '0 12px', fontWeight: 'bold', color: '#1e3a8a' }}>
-              {comprobante.vendedor_nombre || 'R. SILVA'}
+              {texto(comprobante.vendedor_nombre)}
             </span>
           </div>
         </div>
@@ -81,13 +109,13 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
           <div style={{ flex: 1 }}>
             <span style={{ fontWeight: 'bold' }}>Cliente: </span>
             <span style={{ borderBottom: '1px dashed #333', padding: '0 8px', fontWeight: 'bold', color: '#111827' }}>
-              {comprobante.cliente_nombre || 'COMSIGUA, C.A'}
+              {texto(comprobante.cliente_nombre)}
             </span>
           </div>
           <div style={{ width: '200px' }}>
             <span style={{ fontWeight: 'bold' }}>Código: </span>
             <span style={{ borderBottom: '1px dashed #333', padding: '0 8px', color: '#111827' }}>
-              {comprobante.cliente_codigo || '101700'}
+              {texto(comprobante.cliente_codigo)}
             </span>
           </div>
         </div>
@@ -95,7 +123,7 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
         <div>
           <span style={{ fontWeight: 'bold' }}>Dirección: </span>
           <span style={{ borderBottom: '1px dashed #333', padding: '0 8px', color: '#111827' }}>
-            {comprobante.cliente_direccion || 'SECTOR PUNTA CUCHILLO ZONA INDUST MATANZAS'}
+            {texto(comprobante.cliente_direccion)}
           </span>
         </div>
       </div>
@@ -150,19 +178,19 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
             <tr>
               <td style={{ textAlign: 'right', padding: '2px 8px', fontWeight: 'bold' }}>SUBTOTAL:</td>
               <td style={{ border: '1px solid #333', textAlign: 'right', padding: '2px 8px', fontWeight: 'bold', width: '110px' }}>
-                {Number(comprobante.subtotal || 16596).toLocaleString('es-VE')} Bs
+                {numero(subtotal)} Bs
               </td>
             </tr>
             <tr>
-              <td style={{ textAlign: 'right', padding: '2px 8px', fontWeight: 'bold' }}>I.V.A. (12%):</td>
+              <td style={{ textAlign: 'right', padding: '2px 8px', fontWeight: 'bold' }}>I.V.A. ({alicuota}%):</td>
               <td style={{ border: '1px solid #333', textAlign: 'right', padding: '2px 8px', fontWeight: 'bold' }}>
-                {Number(comprobante.iva || 1991.52).toLocaleString('es-VE')} Bs
+                {numero(iva)} Bs
               </td>
             </tr>
             <tr style={{ background: '#fef3c7' }}>
               <td style={{ textAlign: 'right', padding: '4px 8px', fontWeight: '900', fontSize: '13px' }}>TOTAL:</td>
               <td style={{ border: '2px solid #000', textAlign: 'right', padding: '4px 8px', fontWeight: '900', fontSize: '13px', color: '#b45309' }}>
-                {Number(comprobante.total || 18587.52).toLocaleString('es-VE')} Bs
+                {numero(total)} Bs
               </td>
             </tr>
           </tbody>
@@ -176,10 +204,10 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
         <div>
           <div>
             <span style={{ fontWeight: 'bold' }}>OBSERVACIONES: </span>
-            <span style={{ fontStyle: 'italic' }}>{comprobante.observaciones_pie || 'FA1025'}</span>
+            <span style={{ fontStyle: 'italic' }}>{texto(comprobante.observaciones_pie)}</span>
           </div>
           <div style={{ marginTop: '28px', borderTop: '1px solid #000', textAlign: 'center', width: '130px', fontWeight: 'bold', fontSize: '10px' }}>
-            VENDEDOR (R. Silva)
+            VENDEDOR
           </div>
         </div>
 
@@ -197,19 +225,19 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
         <div style={{ borderLeft: '1px solid #ccc', paddingLeft: '10px', lineHeight: '1.6' }}>
           <div>
             <span style={{ fontWeight: 'bold' }}>1. FORMA DE PAGO: </span>
-            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{comprobante.forma_pago || 'CREDITO 30 DÍAS'}</span>
+            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{texto(comprobante.forma_pago)}</span>
           </div>
           <div>
             <span style={{ fontWeight: 'bold' }}>2. O/C/ Nº: </span>
-            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{comprobante.orden_compra_ref || 'OC-0012007'}</span>
+            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{texto(comprobante.orden_compra_ref)}</span>
           </div>
           <div>
             <span style={{ fontWeight: 'bold' }}>3. ENTREGA: </span>
-            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{comprobante.fecha_entrega_prometida || '11-07-2014'}</span>
+            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{texto(comprobante.fecha_entrega_prometida)}</span>
           </div>
           <div>
             <span style={{ fontWeight: 'bold' }}>4. TRANSPORTE: </span>
-            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{comprobante.transporte || 'NUESTRO'}</span>
+            <span style={{ color: '#1e3a8a', fontWeight: 'bold' }}>{texto(comprobante.transporte)}</span>
           </div>
           <div style={{ marginTop: '10px', textAlign: 'center', fontSize: '9px', fontWeight: 'bold', color: '#666' }}>
             FIRMA Y SELLO DEL CLIENTE

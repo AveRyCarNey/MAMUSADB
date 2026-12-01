@@ -115,11 +115,25 @@ export default function TomosModulo() {
               </a>
             </div>
 
-            <iframe
-              title="Visor Tomo PDF"
-              src={`/api/tomos/${tomoActivo.id}/preview`}
-              style={{ width: '100%', flex: 1, border: 'none' }}
-            />
+            {tomoActivo.existe_archivo === false && !tomoActivo.drive_file_id ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: '10px', color: '#e2e8f0', padding: '30px', textAlign: 'center' }}>
+                <FileText size={40} color="#94a3b8" />
+                <div style={{ fontSize: '13px', fontWeight: '700' }}>
+                  El PDF de este tomo no está en la carpeta DOCUMENTOS/
+                </div>
+                <div style={{ fontSize: '11px', color: '#94a3b8', maxWidth: '420px' }}>
+                  El registro existe en la base de datos, pero el archivo físico
+                  «{tomoActivo.nombre_archivo_pdf || 'sin nombre'}» no se encontró
+                  en disco ni en Google Drive. Escanéalo o corrige su ruta para poder visualizarlo.
+                </div>
+              </div>
+            ) : (
+              <iframe
+                title="Visor Tomo PDF"
+                src={`/api/tomos/${tomoActivo.id}/preview`}
+                style={{ width: '100%', flex: 1, border: 'none' }}
+              />
+            )}
           </>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#ffffff' }}>

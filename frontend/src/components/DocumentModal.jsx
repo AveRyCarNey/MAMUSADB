@@ -10,17 +10,17 @@ export default function DocumentModal({ isOpen, onClose, selectedItem }) {
     if (isOpen) {
       cargarDocumentos();
     }
-  }, [isOpen]);
+  }, [isOpen, selectedItem]);
 
   const cargarDocumentos = async () => {
     try {
       setCargando(true);
-      const res = await fetch('/api/documentos');
+      const res = await fetch("/api/documentos" + (selectedItem?.tomo_id ? "?tomoId=" + selectedItem.tomo_id : (selectedItem?.cliente_id ? "?clienteId=" + selectedItem.cliente_id : "")));
       const data = await res.json();
       if (data.success) {
         setDocumentos(data.data);
-        if (selectedItem && selectedItem.documento_origen_id) {
-          const match = data.data.find(d => d.id === selectedItem.documento_origen_id);
+        if (selectedItem && ((selectedItem.documento_origen_id || selectedItem.tomo_id) || selectedItem.tomo_id)) {
+          const match = data.data.find(d => d.id === ((selectedItem.documento_origen_id || selectedItem.tomo_id) || selectedItem.tomo_id));
           setDocActivo(match || data.data[0]);
         } else if (data.data.length > 0) {
           setDocActivo(data.data[0]);

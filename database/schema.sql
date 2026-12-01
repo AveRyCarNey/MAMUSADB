@@ -162,6 +162,50 @@ CREATE TABLE IF NOT EXISTS rag_document_chunk (
     creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- ---------------------------------------------------------------------
+-- Índice léxico FTS5 (búsqueda textual sobre los chunks).
+--
+-- Tabla FTS5 de contenido externo: el texto vive en rag_document_chunk y
+-- rag_document_chunk_fts solo guarda el índice invertido. content_rowid='id'
+-- garantiza que rowid FTS == rag_document_chunk.id.
+--
+-- unicode61 con remove_diacritics 2: 'ESPIROMETÁLICA' se indexa como
+-- 'espirometalica' y 'Orinoco Iron' como 'orinoco iron', sin normalizar en JS.
+-- Los guiones y barras se separan, así 'MM-11117001300' produce 'mm' y
+-- '11117001300', y '32' queda indexado como término independiente.
+-- ---------------------------------------------------------------------
+CREATE VIRTUAL TABLE IF NOT EXISTS rag_document_chunk_fts USING fts5(
+    contenido_texto,
+    metadata_json,
+    content='rag_document_chunk',
+    content_rowid='id',
+    tokenize='unicode61 remove_diacritics 2'
+);
+
+-- Sincronización índice <-> tabla de contenido. En FTS5 de contenido externo
+-- hay que mantener el índice a mano con los comandos 'delete'/'insert'.
+-- Los trigger de borrado usan IFNULL porque contenido_texto puede llegar nulo
+-- y un NULL en el comando 'delete' desincronizaría el índice.
+CREATE TRIGGER IF NOT EXISTS rag_chunk_lex_ai AFTER INSERT ON rag_document_chunk
+BEGIN
+    INSERT INTO rag_document_chunk_fts(rowid, contenido_texto, metadata_json)
+    VALUES (new.id, IFNULL(new.contenido_texto, ''), IFNULL(new.metadata_json, ''));
+END;
+
+CREATE TRIGGER IF NOT EXISTS rag_chunk_lex_ad AFTER DELETE ON rag_document_chunk
+BEGIN
+    INSERT INTO rag_document_chunk_fts(rag_document_chunk_fts, rowid, contenido_texto, metadata_json)
+    VALUES ('delete', old.id, IFNULL(old.contenido_texto, ''), IFNULL(old.metadata_json, ''));
+END;
+
+CREATE TRIGGER IF NOT EXISTS rag_chunk_lex_au AFTER UPDATE OF contenido_texto, metadata_json ON rag_document_chunk
+BEGIN
+    INSERT INTO rag_document_chunk_fts(rag_document_chunk_fts, rowid, contenido_texto, metadata_json)
+    VALUES ('delete', old.id, IFNULL(old.contenido_texto, ''), IFNULL(old.metadata_json, ''));
+    INSERT INTO rag_document_chunk_fts(rowid, contenido_texto, metadata_json)
+    VALUES (new.id, IFNULL(new.contenido_texto, ''), IFNULL(new.metadata_json, ''));
+END;
+
 CREATE VIEW IF NOT EXISTS v_historico_anual_cliente AS
 SELECT 
     c.id AS cliente_id,
