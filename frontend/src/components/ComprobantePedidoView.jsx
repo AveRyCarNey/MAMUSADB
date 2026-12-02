@@ -221,3 +221,4 @@ export default function ComprobantePedidoView({ comprobante, items = [] }) {
     </div>
   );
 }
+

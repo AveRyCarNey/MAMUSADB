@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS tomo (
     sucursal_id INTEGER NOT NULL REFERENCES sucursal(id),
     codigo_tomo VARCHAR(50) NOT NULL UNIQUE,
     titulo VARCHAR(150) NOT NULL,
+    descripcion TEXT,
     ano INTEGER NOT NULL,
     categoria VARCHAR(50) DEFAULT 'PEDIDOS',
     estante VARCHAR(50),
@@ -187,3 +188,135 @@ GROUP BY
     pi.ano_historico, codigo_articulo, descripcion_articulo, pi.unidad
 ORDER BY 
     pi.ano_historico DESC, cantidad_historica_anual DESC;
+
+-- =====================================================================
+-- TABLAS DEL MÓDULO CRUD: ÓRDENES DE COMPRA (CAMPOS COMPLETOS)
+-- =====================================================================
+
+CREATE TABLE IF NOT EXISTS orden_compra (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tomo_id INTEGER REFERENCES tomo(id) ON DELETE SET NULL,
+    tipo_documento VARCHAR(50) DEFAULT 'ORDEN_COMPRA',
+    numero_orden_compra VARCHAR(100) NOT NULL UNIQUE,
+    numero_pedido_interno VARCHAR(100),
+    fecha_emision DATE NOT NULL,
+    nuestra_referencia VARCHAR(100),
+    pagina_actual INTEGER DEFAULT 1,
+    paginas_totales INTEGER DEFAULT 1,
+    codigo_formulario VARCHAR(50) DEFAULT 'SU-003 (2)',
+
+    -- Cliente / Comprador
+    cliente_nombre VARCHAR(200) NOT NULL,
+    cliente_rif VARCHAR(50),
+    cliente_nit VARCHAR(50),
+    cliente_direccion_fiscal TEXT,
+    cliente_direccion_entrega TEXT,
+    cliente_analista_compras VARCHAR(150),
+    cliente_departamento VARCHAR(150),
+    cliente_telefono VARCHAR(100),
+    cliente_fax VARCHAR(100),
+    cliente_email VARCHAR(150),
+
+    -- Proveedor / Beneficiario
+    proveedor_nombre VARCHAR(200) DEFAULT 'CONFLUVENSA, S.A',
+    proveedor_rif VARCHAR(50) DEFAULT 'J-29637386-8',
+    proveedor_nit VARCHAR(50) DEFAULT '0347881627',
+    proveedor_codigo_sector VARCHAR(50) DEFAULT '10006283',
+    proveedor_direccion TEXT,
+    proveedor_responsable VARCHAR(150),
+    proveedor_telefono VARCHAR(100),
+    proveedor_email VARCHAR(150),
+
+    -- Condiciones Operativas
+    lugar_entrega VARCHAR(255),
+    fecha_entrega_limite DATE,
+    condiciones_pago VARCHAR(255),
+    moneda VARCHAR(20) DEFAULT 'Bs.',
+    transporte_flete VARCHAR(100) DEFAULT 'PROVEEDOR',
+    finalidad TEXT,
+    estado_despacho VARCHAR(50) DEFAULT 'PENDIENTE_DESPACHAR',
+
+    -- Totales Financieros
+    subtotal DECIMAL(18, 2) DEFAULT 0,
+    alicuota_iva DECIMAL(5, 2) DEFAULT 12,
+    monto_iva DECIMAL(18, 2) DEFAULT 0,
+    monto_total DECIMAL(18, 2) DEFAULT 0,
+
+    -- Firmas y Aprobaciones
+    aprobado_por VARCHAR(150),
+    fecha_aprobacion DATE,
+    firma_aprobado BOOLEAN DEFAULT 1,
+    recibido_por VARCHAR(150),
+    fecha_recepcion DATE,
+    firma_recibido BOOLEAN DEFAULT 0,
+
+    -- Notas y Control
+    notas_manuscritas TEXT,
+    observaciones TEXT,
+    ruta_imagen_adjunta VARCHAR(500),
+    nombre_archivo_adjunto VARCHAR(255),
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS orden_compra_item (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    orden_compra_id INTEGER NOT NULL REFERENCES orden_compra(id) ON DELETE CASCADE,
+    posicion VARCHAR(20) DEFAULT '00010',
+    codigo_material_cliente VARCHAR(50),
+    codigo_mamusa VARCHAR(50),
+    denominacion TEXT NOT NULL,
+    fabricante1 VARCHAR(100),
+    nombre_eq_fab1 VARCHAR(200),
+    num_parte1 VARCHAR(100),
+    espesor VARCHAR(50),
+    ancho VARCHAR(50),
+    largo VARCHAR(50),
+    diametro VARCHAR(50),
+    temperatura VARCHAR(50),
+    presion VARCHAR(50),
+    tipo_empacadura VARCHAR(100),
+    material TEXT,
+    fabricante2 VARCHAR(100),
+    nombre_eq_fab2 VARCHAR(200),
+    num_parte2 VARCHAR(100),
+    equivalencias_json TEXT,
+    especificaciones_tecnicas TEXT,
+    cantidad DECIMAL(14, 3) NOT NULL,
+    unidad VARCHAR(20) DEFAULT 'c/u',
+    precio_unitario DECIMAL(18, 2) DEFAULT 0,
+    total_linea DECIMAL(18, 2) DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS orden_compra_entrega (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    orden_compra_id INTEGER NOT NULL REFERENCES orden_compra(id) ON DELETE CASCADE,
+    cantidad_entregada DECIMAL(14, 3) NOT NULL,
+    numero_factura VARCHAR(50),
+    fecha_entrega DATE,
+    observaciones TEXT,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS orden_compra_imagen (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    orden_compra_id INTEGER NOT NULL REFERENCES orden_compra(id) ON DELETE CASCADE,
+    numero_pagina INTEGER DEFAULT 1,
+    ruta_imagen VARCHAR(500) NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tomo_carga_pagina (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tomo_id INTEGER NOT NULL REFERENCES tomo(id) ON DELETE CASCADE,
+    orden_indice INTEGER NOT NULL,
+    nombre_original VARCHAR(255),
+    nombre_archivo VARCHAR(255) NOT NULL,
+    ruta_imagen VARCHAR(500) NOT NULL,
+    numero_orden_compra VARCHAR(100),
+    pagina_actual INTEGER DEFAULT 1,
+    paginas_totales INTEGER DEFAULT 1,
+    datos_json TEXT NOT NULL,
+    creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

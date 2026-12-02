@@ -1,13 +1,11 @@
 import React from 'react';
-import { LayoutDashboard, Table, ShoppingBag, FolderArchive, ScanLine, Sparkles, Building2 } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Building2, FolderArchive } from 'lucide-react';
 
-export default function Navbar({ moduloActivo, setModuloActivo, onOpenRag }) {
+export default function Navbar({ moduloActivo, setModuloActivo }) {
   const modulos = [
-    { id: 'resumen', label: 'Resumen de Pedidos', icon: LayoutDashboard },
-    { id: 'historico', label: 'Histórico Anual (Excel)', icon: Table },
-    { id: 'pedidos', label: 'Módulo de Pedidos', icon: ShoppingBag },
-    { id: 'tomos', label: 'Documentos Originales (Tomos)', icon: FolderArchive },
-    { id: 'ocr', label: 'Digitalización y OCR', icon: ScanLine },
+    { id: 'resumen', label: 'Resumen General', icon: LayoutDashboard },
+    { id: 'ordenes', label: 'Órdenes de Compra', icon: ShoppingBag },
+    { id: 'tomos', label: 'Tomos y Carga Masiva', icon: FolderArchive },
   ];
 
   return (
@@ -36,45 +34,23 @@ export default function Navbar({ moduloActivo, setModuloActivo, onOpenRag }) {
                 Sucursal Guayana — Puerto Ordaz
               </span>
               <span style={{ fontSize: '10px', background: '#ecfdf5', color: '#047857', padding: '2px 7px', borderRadius: '10px', fontWeight: '600', border: '1px solid #a7f3d0' }}>
-                Sistema de Tomos y OCR
+                Módulo de Órdenes de Compra
               </span>
             </div>
             <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px' }}>
-              Archivo Físico de Tomos • Pedidos • Comprobantes • Cláusulas • RAG
+              Control Integral de Órdenes de Compra • Proveedores • Clientes • Despachos Industriales
             </div>
           </div>
         </div>
 
-        {/* Right side: 65 Years Badge & RAG button */}
+        {/* Right side: 65 Años Anniversary Badge */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <button
-            onClick={onOpenRag}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'linear-gradient(135deg, #107c41 0%, #0b5c30 100%)',
-              color: '#ffffff',
-              border: 'none',
-              padding: '7px 14px',
-              borderRadius: '6px',
-              fontSize: '12px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              boxShadow: '0 2px 4px rgba(16,124,65,0.2)'
-            }}
-          >
-            <Sparkles size={15} />
-            <span>Asistente RAG</span>
-          </button>
-
-          {/* 65 Años circular anniversary badge */}
           <div style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '56px',
-            height: '56px',
+            width: '54px',
+            height: '54px',
             borderRadius: '50%',
             border: '2px solid #1e40af',
             background: 'radial-gradient(circle, #ffffff 60%, #eff6ff 100%)',
@@ -96,8 +72,8 @@ export default function Navbar({ moduloActivo, setModuloActivo, onOpenRag }) {
 
       </div>
 
-      {/* Module Navigation Tabs */}
-      <nav style={{ display: 'flex', gap: '2px', padding: '0 24px', background: '#f9fafb' }}>
+      {/* Navigation Tabs (Dashboard & Órdenes de Compra CRUD) */}
+      <nav style={{ display: 'flex', gap: '4px', padding: '0 24px', background: '#f9fafb' }}>
         {modulos.map(m => {
           const Icon = m.icon;
           const isActive = moduloActivo === m.id;
@@ -109,18 +85,18 @@ export default function Navbar({ moduloActivo, setModuloActivo, onOpenRag }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                padding: '10px 16px',
-                fontSize: '12px',
-                fontWeight: isActive ? '700' : '600',
-                color: isActive ? '#107c41' : '#4b5563',
+                padding: '12px 20px',
+                fontSize: '13px',
+                fontWeight: isActive ? '800' : '600',
+                color: isActive ? '#dc2626' : '#4b5563',
                 background: isActive ? '#ffffff' : 'transparent',
                 border: 'none',
-                borderBottom: isActive ? '3px solid #107c41' : '3px solid transparent',
+                borderBottom: isActive ? '3px solid #dc2626' : '3px solid transparent',
                 cursor: 'pointer',
                 transition: 'all 0.15s ease'
               }}
             >
-              <Icon size={16} color={isActive ? '#107c41' : '#6b7280'} />
+              <Icon size={16} color={isActive ? '#dc2626' : '#6b7280'} />
               <span>{m.label}</span>
             </button>
           );
@@ -129,4 +105,3 @@ export default function Navbar({ moduloActivo, setModuloActivo, onOpenRag }) {
     </header>
   );
 }
-

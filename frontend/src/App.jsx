@@ -1,57 +1,47 @@
 import React, { useState } from 'react';
 import Navbar from './components/Navbar';
 import ResumenModulo from './components/ResumenModulo';
-import HistoricoModulo from './components/HistoricoModulo';
-import PedidosModulo from './components/PedidosModulo';
+import OrdenesCompraCRUD from './components/OrdenesCompraCRUD';
 import TomosModulo from './components/TomosModulo';
-import DigitalizarOcrModulo from './components/DigitalizarOcrModulo';
-import RagModal from './components/RagModal';
 
 export default function App() {
-  const [moduloActivo, setModuloActivo] = useState('historico'); // default to the Excel table view from the photo
-  const [isRagOpen, setIsRagOpen] = useState(false);
+  const [moduloActivo, setModuloActivo] = useState('resumen');
+  const [ordenEditarId, setOrdenEditarId] = useState(null);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f3f4f6' }}>
       
-      {/* Barra de navegación superior con MAMUSA, 65 Años y selector de módulos */}
+      {/* Barra de navegación superior */}
       <Navbar
         moduloActivo={moduloActivo}
         setModuloActivo={setModuloActivo}
-        onOpenRag={() => setIsRagOpen(true)}
       />
 
-      {/* Renderizado del Módulo Activo */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      {/* Renderizado de Módulos */}
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         {moduloActivo === 'resumen' && (
           <ResumenModulo
-            onIrAPedidos={() => setModuloActivo('pedidos')}
-            onIrAHistorico={() => setModuloActivo('historico')}
+            onIrAOrdenes={() => setModuloActivo('ordenes')}
+            onCrearOrden={() => setModuloActivo('ordenes')}
           />
         )}
 
-        {moduloActivo === 'historico' && (
-          <HistoricoModulo />
-        )}
-
-        {moduloActivo === 'pedidos' && (
-          <PedidosModulo />
+        {moduloActivo === 'ordenes' && (
+          <OrdenesCompraCRUD
+            ordenEditarId={ordenEditarId}
+            onOrdenEditarConsumida={() => setOrdenEditarId(null)}
+          />
         )}
 
         {moduloActivo === 'tomos' && (
-          <TomosModulo />
+          <TomosModulo
+            onEditarOrden={(id) => {
+              setOrdenEditarId(id);
+              setModuloActivo('ordenes');
+            }}
+          />
         )}
-
-        {moduloActivo === 'ocr' && (
-          <DigitalizarOcrModulo />
-        )}
-      </div>
-
-      {/* Modal Asistente RAG */}
-      <RagModal
-        isOpen={isRagOpen}
-        onClose={() => setIsRagOpen(false)}
-      />
+      </main>
 
     </div>
   );
